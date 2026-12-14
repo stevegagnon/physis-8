@@ -1,0 +1,19 @@
+{
+  "name": "physis-8",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PHYSIS-8 Nano (PH6) — ultra-compact 8-channel physical-modeling & modular synthesizer",
+  "license": "MIT-0",
+  "main": "./synth-micro.js",
+  "exports": {
+    ".": "./synth-micro.js",
+    "./tools": "./synth-tools.js",
+    "./README.md": "./README.md"
+  },
+  "files": [
+    "synth-micro.js",
+    "synth-tools.js",
+    "README.md",
+    "LICENSE"
+  ]
+}

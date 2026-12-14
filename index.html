@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHYSIS-8</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --panel: #141922;
+      --panel2: #1b2230;
+      --border: #273142;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent2: #f59e0b;
+      --green: #34d399;
+      --rose: #fb7185;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(180deg, #171e2b, #121720);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .scope-slot {
+      height: 52px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .scope-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      z-index: 20;
+      background: #090c11;
+      border: 1px solid #1e2636;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .scope-wrap:hover {
+      height: 208px;
+      z-index: 60;
+      border-color: #38bdf8;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .scope-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scope-label {
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .master-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      border-color: #425370;
+      background: #222b3c;
+    }
+
+    .btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #0369a1;
+    }
+
+    .btn.active {
+      background: #065f46;
+      border-color: var(--green);
+      color: #d1fae5;
+    }
+
+    .btn.danger {
+      background: #4c1d24;
+      border-color: #be123c;
+      color: #ffe4e6;
+    }
+
+    .btn.sm {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #10151f;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.on {
+      color: var(--green);
+      border-color: #1b4d3e;
+      background: #0b241d;
+    }
+
+    .knob-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .knob-inline input[type=range] {
+      width: 72px;
+      accent-color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 7px;
+    }
+
+    .demo-btn {
+      background: #18202e;
+      border: 1px solid #2b374d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.12s;
+    }
+
+    .demo-btn:hover {
+      border-color: var(--accent);
+      background: #1d283b;
+    }
+
+    .demo-btn.playing {
+      border-color: var(--green);
+      background: #0e2c24;
+      color: #a7f3d0;
+    }
+
+    .demo-btn .dleft {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .demo-btn .dname {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .demo-tag {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .demo-tag.drone {
+      background: #1c1942;
+      color: #a5b4fc;
+    }
+
+    .demo-tag.game {
+      background: #261b42;
+      color: #c4b5fd;
+    }
+
+    .demo-tag.speech {
+      background: #361829;
+      color: #fda4af;
+    }
+
+    .demo-tag.ambient {
+      background: #0f2922;
+      color: #6ee7b7;
+    }
+
+    .demo-tag.music {
+      background: #2b2110;
+      color: #fcd34d;
+    }
+
+    .demo-tag.exp {
+      background: #2e1238;
+      color: #f0abfc;
+    }
+
+    .demo-tag.sfx {
+      background: #331c10;
+      color: #fdba74;
+    }
+
+    .demo-tag.inst {
+      background: #12263a;
+      color: #7dd3fc;
+    }
+
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 1100px) {
+      .channels-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .channels-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ch-card {
+      background: #111620;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ch-card:hover {
+      border-color: #3f506b;
+    }
+
+    .ch-card.selected {
+      border-color: var(--accent);
+      background: #141f2e;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .ch-card.muted {
+      opacity: 0.45;
+    }
+
+    .ch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ch-id {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .ch-mute {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #1d2534;
+      border: 1px solid #2d384c;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .ch-mute.on {
+      background: #5a1e29;
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+
+    .ch-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .meter-track {
+      height: 5px;
+      background: #0a0d13;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #34d399, #38bdf8, #f59e0b);
+      transition: width 0.05s linear;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .workspace>.card {
+      min-width: 0;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .tab.active {
+      background: var(--panel2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .stream-editor {
+      width: 100%;
+      min-height: 310px;
+      resize: vertical;
+      background: #0a0d13;
+      border: 1px solid #222c3c;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cfe0f5;
+      outline: none;
+      word-break: break-all;
+    }
+
+    .stream-editor:focus {
+      border-color: var(--accent);
+    }
+
+    .stream-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stream-clock {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent2);
+      background: #10151f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-left: auto;
+    }
+
+    .stream-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: #0e131c;
+      border: 1px solid #1f293a;
+      border-radius: 7px;
+      padding: 5px 9px;
+    }
+
+    .stream-stats .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stream-stats .stat b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .stream-stats .stat.gz b {
+      color: var(--accent);
+    }
+
+    .stream-stats .stat.br b {
+      color: var(--green);
+    }
+
+    .stream-stats .stat.na b {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .stream-stats .sep {
+      color: #324058;
+    }
+
+    .raw-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-in {
+      flex: 1;
+      background: #0a0d13;
+      border: 1px solid #222c3c;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .text-in:focus {
+      border-color: var(--accent);
+    }
+
+    .log-box {
+      background: #090c11;
+      border: 1px solid #1e2736;
+      border-radius: 8px;
+      height: 175px;
+      overflow-y: auto;
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #9bb1cc;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .api-box {
+      background: #0b1018;
+      border: 1px solid #202a3b;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #a7c0df;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .fb-canvas-wrap {
+      height: 175px;
+      background: #090d13;
+      border: 1px solid #202a3a;
+      border-radius: 9px;
+      position: relative;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .fb-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .fb-hint {
+      position: absolute;
+      bottom: 5px;
+      right: 8px;
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      pointer-events: none;
+    }
+
+    .param-groups {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .param-groups {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pgroup {
+      background: #10151f;
+      border: 1px solid #202a3a;
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pgroup-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .prow {
+      display: grid;
+      grid-template-columns: 74px 1fr 48px;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .prow label {
+      color: var(--muted);
+    }
+
+    .prow input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .prow .val {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-align: right;
+      color: #cbd5e1;
+    }
+
+    .kbd {
+      display: flex;
+      gap: 3px;
+      height: 42px;
+      user-select: none;
+    }
+
+    .key {
+      flex: 1;
+      background: #1a2232;
+      border: 1px solid #2f3c54;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .key.sharp {
+      background: #0f141e;
+      border-color: #242f42;
+      color: #64748b;
+    }
+
+    .key:hover {
+      border-color: var(--accent);
+    }
+
+    .key.down {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">P8</div>
+        <h1>PHYSIS-8</h1>
+      </div>
+      <div class="scope-slot">
+        <div class="scope-wrap" id="scopeWrap" title="Click to toggle Oscilloscope / Spectrogram">
+          <canvas id="scopeCanvas"></canvas>
+          <div class="scope-label" id="scopeLabel">OSCILLOSCOPE</div>
+        </div>
+      </div>
+      <div class="master-controls">
+        <button id="btnAudio" class="btn primary">Start Audio</button>
+        <button id="btnPanic" class="btn danger sm">All Off</button>
+        <div class="knob-inline"><span>Vol</span><input id="masterVol" type="range" min="0" max="1.2" step="0.01"
+            value="0.85" /></div>
+        <span id="engineBadge" class="pill">Idle</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">Examples</div>
+        <div class="tabs" id="demoFilter">
+          <button class="tab active" data-cat="all">All</button>
+          <button class="tab" data-cat="drone">Drones</button>
+          <button class="tab" data-cat="ambient">Ambient</button>
+          <button class="tab" data-cat="sfx">SFX</button>
+          <button class="tab" data-cat="music">Music</button>
+          <button class="tab" data-cat="speech">Speak &amp; Spell</button>
+        </div>
+      </div>
+      <div class="demo-row" id="demoRow"></div>
+    </section>
+
+    <section class="card" style="padding:8px 12px">
+      <div class="card-head" style="gap:12px">
+        <div class="card-title">Global Effects</div>
+        <div class="master-controls" style="gap:12px">
+          <div class="knob-inline" title="Global Reverb / Echo Mix (param 32)">
+            <span>FX Mix</span><input id="masterRev" type="range" min="0" max="1" step="0.01" value="0.20"
+              style="width:76px" />
+            <span id="v_revMix" class="pill" style="min-width:42px;text-align:center">0.20</span>
+          </div>
+          <div class="knob-inline" title="Global Reverb Size / Echo Feedback (param 33)">
+            <span>Size/Fb</span><input id="masterRevSize" type="range" min="0" max="1" step="0.01" value="0.80"
+              style="width:76px" />
+            <span id="v_revSize" class="pill" style="min-width:42px;text-align:center">0.80</span>
+          </div>
+          <div class="knob-inline" title="Tank Delay Stretch (param 34 • 0 = Hall Reverb, >0 = Stereo Multi-Tap Echo)">
+            <span>Echo</span><input id="masterDlyTime" type="range" min="0" max="1" step="0.01" value="0.00"
+              style="width:76px" />
+            <span id="v_dlyTime" class="pill" style="min-width:52px;text-align:center">HALL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="channels-grid" id="channelsGrid"></section>
+
+    <section class="workspace">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Parameter Stream Console</div>
+          <div class="tabs">
+            <button class="tab active" data-tab="script">PH6 Delta Stream / Tuples</button>
+            <button class="tab" data-tab="live">Live / WS / API</button>
+          </div>
+        </div>
+
+        <div id="tab-script" style="display:flex;flex-direction:column;gap:8px">
+          <div class="stream-bar">
+            <button id="btnPlayStream" class="btn primary sm">Play Stream</button>
+            <button id="btnStopStream" class="btn sm">Stop</button>
+            <label
+              style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);cursor:pointer"><input
+                id="chkLoop" type="checkbox" checked /> Loop</label>
+            <button id="btnToggleFmt" class="btn sm">To Tuples</button>
+            <button id="btnLoadFile" class="btn sm">Load</button>
+            <button id="btnSaveFile" class="btn sm">Save</button>
+            <input id="fileInput" type="file" accept=".ph6,.ph5,.json,.txt" class="hidden" />
+            <span id="streamClock" class="stream-clock">0.00s</span>
+          </div>
+          <div id="streamStats" class="stream-stats"></div>
+          <textarea id="streamEditor" class="stream-editor" spellcheck="false"
+            placeholder='Paste PH6 unrolled delta stream ("V...") or JSON tuple array [[t,ch,trig,pid,val,...],...]'></textarea>
+          <div class="raw-row">
+            <input id="rawFrameInput" class="text-in"
+              placeholder='Push tuple [t,ch,trig,pid,val,...] e.g. [0,0,0,0,330,1,0.9,2,0.8,17,730,18,8,19,1]' />
+            <button id="btnPushRaw" class="btn sm">Push Tuple</button>
+          </div>
+        </div>
+
+        <div id="tab-live" class="hidden" style="display:flex;flex-direction:column;gap:9px">
+          <div class="raw-row">
+            <input id="wsUrl" class="text-in" value="ws://localhost:8765" />
+            <button id="btnWsToggle" class="btn sm">Connect WS</button>
+            <span id="wsStatus" class="pill">disconnected</span>
+          </div>
+          <div class="card-head">
+            <span style="font-size:11px;color:var(--muted)">Live Incoming Tuple Monitor</span>
+            <div style="display:flex;gap:6px">
+              <button id="btnRecToggle" class="btn sm">Record to Editor</button>
+              <button id="btnClearLog" class="btn sm">Clear</button>
+            </div>
+          </div>
+          <div id="streamLog" class="log-box">Waiting for live tuples...</div>
+          <div class="api-box">// synth-micro.js (single-file zero-dep live playback runtime)
+            const synth = createSynth({ master: 0.85 });
+            const play = synth.playSequence(ph6, { loop: true });
+            const off = play.on(ev => console.log('tuple', ev));
+            play.push([0, 0, 1, 0, 440, 1, 0.85]); // push live tuple
+            play.stop(); // stop playback &amp; unsubscribe
+
+            // synth-tools.js (optional authoring &amp; PH6 encoder)
+            const s = PhysisSynthTools.createSong({ bpm: 128, stepsPerBeat: 4 });
+            s.ch(0).patch('reese', { gain: 0.6 }).repeat(2, c => c.melody('A1:4 - C2:2 D2:2 E2:4 G2:4', 1));
+            const ph6 = s.build(); // Brotli-friendly PH6 delta stream ("V...")
+            window.synth.play(ph6); // play PH6 string or JSON tuples live in studio</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Channel <span id="inspChNum" style="color:var(--accent)">0</span> Physical Model
+            Inspector</div>
+          <div style="display:flex;gap:6px">
+            <button id="btnTriggerCh" class="btn sm">Strike / Trigger</button>
+            <button id="btnHoldCh" class="btn sm">Hold Gate</button>
+            <button id="btnCopyFrame" class="btn sm">Copy Tuple</button>
+          </div>
+        </div>
+
+        <div class="fb-canvas-wrap" id="fbWrap">
+          <canvas id="fbCanvas"></canvas>
+          <div class="fb-hint">Drag nodes (F0–F2) to morph freq/gain • Wheel = Q</div>
+        </div>
+
+        <div class="kbd" id="miniKbd"></div>
+
+        <div class="param-groups">
+          <div class="pgroup">
+            <div class="pgroup-title">Exciter &amp; Envelope</div>
+            <div class="prow"><label>Pitch Hz</label><input id="p_0" type="range" min="25" max="3200" step="1" /><span
+                class="val" id="v_0"></span></div>
+            <div class="prow"><label>Gate</label><input id="p_1" type="range" min="0" max="1" step="0.01" /><span
+                class="val" id="v_1"></span></div>
+            <div class="prow"
+              title=">0: Self-FM (0=Sine, 0.6-1.2=Saw/Brass, 1.4-2=Gritty) | <0: Analog PWM (-0.1=50% Square, -1.4=25% NES Pulse, -2=12.5% Thin; vRate>0 & vDepth=0 sweeps PWM)">
+              <label>FM / PWM</label><input id="p_2" type="range" min="-2" max="2" step="0.02" /><span class="val"
+                id="v_2"></span>
+            </div>
+            <div class="prow" title="2nd Osc: 0..0.5 = Detuned Unison/Reese, 0.5..1.0 = 2-Op FM Bell Ratio (1x..8x)">
+              <label>Osc2/FM2</label><input id="p_29" type="range" min="0" max="1" step="0.01" /><span class="val"
+                id="v_29"></span>
+            </div>
+            <div class="prow"><label>Noise/Fric</label><input id="p_3" type="range" min="0" max="1" step="0.01" /><span
+                class="val" id="v_3"></span></div>
+            <div class="prow"><label>Attack s</label><input id="p_11" type="range" min="0.002" max="1.5"
+                step="0.002" /><span class="val" id="v_11"></span></div>
+            <div class="prow"><label>Release s</label><input id="p_12" type="range" min="0.005" max="2"
+                step="0.005" /><span class="val" id="v_12"></span></div>
+            <div class="prow"><label>Ramp s</label><input id="p_13" type="range" min="0.004" max="0.8"
+                step="0.004" /><span class="val" id="v_13"></span></div>
+            <div class="prow"><label>Pitch Drop</label><input id="p_14" type="range" min="-36" max="36"
+                step="0.5" /><span class="val" id="v_14"></span></div>
+            <div class="prow"
+              title="Cross-Ch Route from ch-1: >0 = Cross-Ch FM, <0 = Sidechain Duck (set ch-1 Gain=0 for silent mod)">
+              <label>Ch Route</label><input id="p_26" type="range" min="-1" max="1" step="0.02" /><span class="val"
+                id="v_26"></span>
+            </div>
+          </div>
+
+          <div class="pgroup">
+            <div class="pgroup-title">Waveguide, Filter &amp; FX</div>
+            <div class="prow"><label>WG Mix</label><input id="p_4" type="range" min="0" max="1" step="0.01" /><span
+                class="val" id="v_4"></span></div>
+            <div class="prow"
+              title="WG Mix > 0: Waveguide (+ = String/Flute/Bow, - = Clarinet/Reed) | WG Mix = 0 & WG Fb != 0: 3-Mode Physical Modal Resonator (>0 Linear Handpan/Bell, <0 Coupled Nonlinear Steelpan Bloom; F0-F2 = pitch ratios vs 176Hz)">
+              <label>WG Fb
+                ±</label><input id="p_5" type="range" min="-0.996" max="0.996" step="0.004" /><span class="val"
+                id="v_5"></span>
+            </div>
+            <div class="prow"><label>WG Damp</label><input id="p_6" type="range" min="0" max="0.98" step="0.01" /><span
+                class="val" id="v_6"></span></div>
+            <div class="prow" title="2-Op FM Bell Index when Osc2 > 0.5 (modulator = 1x..8x carrier)">
+              <label>FM2 Index</label><input id="p_7" type="range" min="0" max="1" step="0.01" /><span class="val"
+                id="v_7"></span>
+            </div>
+            <div class="prow"
+              title="Shaper: <0 = Bitcrush/Decimate, 0..0.5 = tanh Overdrive, 0.5..1 = West-Coast Sine Wavefolder">
+              <label>Drive/Crsh</label><input id="p_27" type="range" min="-1" max="1" step="0.02" /><span class="val"
+                id="v_27"></span>
+            </div>
+            <div class="prow" title="Auto-Filter Sweep: >0 = Env->Filterbank (+4 oct), <0 = LFO->Filterbank (±3 oct)">
+              <label>Filter Mod</label><input id="p_28" type="range" min="-1" max="1" step="0.02" /><span class="val"
+                id="v_28"></span>
+            </div>
+            <div class="prow" title="Morph Band 0: -1 = Resonant Highpass, 0 = Bandpass, +1 = Resonant Lowpass">
+              <label>B0 HP/LP</label><input id="p_30" type="range" min="-1" max="1" step="0.02" /><span class="val"
+                id="v_30"></span>
+            </div>
+            <div class="prow"><label>Dry Mix</label><input id="p_8" type="range" min="0" max="1" step="0.01" /><span
+                class="val" id="v_8"></span></div>
+            <div class="prow"><label>Vib Rate</label><input id="p_15" type="range" min="0" max="50" step="0.2" /><span
+                class="val" id="v_15"></span></div>
+            <div class="prow"><label>Vib Depth</label><input id="p_16" type="range" min="0" max="6" step="0.05" /><span
+                class="val" id="v_16"></span></div>
+            <div class="prow"><label>Gain / Pan</label>
+              <div style="display:flex;gap:6px;grid-column:span 2">
+                <input id="p_9" type="range" min="0" max="1.6" step="0.01" style="flex:1" title="Gain" />
+                <input id="p_10" type="range" min="-1" max="1" step="0.02" style="flex:1" title="Pan" />
+              </div>
+            </div>
+            <div class="prow" title="Per-channel send into Global Reverb & Echo bus">
+              <label>Effect Send</label><input id="p_31" type="range" min="0" max="1" step="0.01" /><span class="val"
+                id="v_31"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="synth-micro.js"></script>
+  <script src="synth-tools.js"></script>
+  <script>
+    (() => {
+      const createSynth = window.createSynth;
+      const { NP, FB0, NB, DEFAULTS, FX_DEFAULTS, PATCHES, VOWELS, createSong, encodeDeltaStream, decodeDeltaStream, parseSequence } = window.PhysisSynthTools;
+      const NUM_CH = 8;
+      const BAND_COLORS = ['#38bdf8', '#f59e0b', '#34d399'];
+
+      // Examples: [name, cat, description, ph6DeltaStream, loop]
+      const EXAMPLES = [
+        // ── Drones ──
+        ["Tanpura: Bowed Fifths", "drone", "Meditative D-modal physical-modeling drone: bowed waveguide strings, resonant tanpura overtones & slow formant shimmer", "V,$^%`UaxAiB0CuDwEBG3H8JnKqLf_uPHQ=R_SXTIUBVfWQX7IE[C@q?9q!A_B'G.H3].JqKrLg^~_zPQQ<R[S_TIUBViWQX3I^[=@he;~'@jq!AYB_CzDzE1G>H7J2KbLC_wPVQBRPScTLUHVmWQX<I<@#>Eq1>Cv1q1>Ie1>Ex1>Cv1q1>Ie1>Ex1>Cv1q1>Ie1>Ex1>Cv1q1>Ie!AUB1CpDuE<G1H0N*O$JtKuLkP]QBRVSgTLUBIe6@_z;P@Uo;F@[v;F<", true],
+        ["Buchla West-Coast Fold", "drone", "Dark modular wavefolder drone: sub fundamental, silent cross-channel FM modulator & sweeping Buchla sine wavefolder", "V,$5%`Naub3ASG~H#JgKiLeO%_#@c?7q;o@hx!AV]-G1H3IIY]Zm^~[BJlKoLc_lPJQ@R_S]TIU?ViWOX1@n?+q'Zn''Zo'Zp''Zq'Zr''Zs'Zt''Zu'Zv''Zw'Zx''Zy'Zz'q''Zy'Zx''Zw'Zv''Zu'Zt''Zs'Zr''Zq'Zp''Zo'Zn''Zm!ARGuH2JlKnL@^~_#PAQ(RP?+q!AX]^F9G.H/IgZr[<JrKsLi_zPVQFRXSdTOU?@_c;o@Yt;F@_n!ARB&FI]dGeH0J+KmL4P^Q=RJSlTFU7ZlI74@#>@{;4><l;0>By;>>>l", true],
+        ["Reactor Core Sub-Hum", "drone", "Industrial sci-fi power-core drone: heavy beating Reese sub, cross-FM turbine rumble & sweeping metallic air vents", "V,$5%`Paub(AfB%G3H:]CZ_[@^~_>JlKoLePDQ@ReSQTLU<II@p?4q!AUG~H#JgKgLb@q?/q;or!AYYdZbG*H4I_[:JoKqLe_qPKQLR[SYTUUHVdW[X7@ee!BzG#H1I<^*[<JqKr_lP^Q:RSSlTFU:@_t!A*Z@G(H/IhNKO&JYKiLU_zPaQXRXSnT_U?;-@Yx4<;H@Ul8<", true],
+        ["Cathedral Choir Organ", "drone", "Celestial 4-voice stacked drone combining LFO-swept analog PWM organ pipes with morphing vocal choir formants", "V,$^%`aazA?B%G1H6]1JpKrLe^~_qPLQ0RbSYT=U:?<q;~'n!AcB(G'H3N+O$JnKqLj_|PIQORgSXTQUPVgWXX7I=@hh;FPRQLUVVh@lq;FPVS[X<n;FPIQOSXUPVgX7@hq!AbB)G'H2N,O$JoKqLj_|PRQLRgSXTQUVVhWXX7Id@hq;FPVS[X<@jo;FPQRbSdTUo;FPRRgSXTQX7@gq!A7B%G1H0]9N$JrKtLh^~P[Q5RXShTBU<IW[E@at;Fu;Fo;F@_o", true],
+        ["Analog Brass: Titan Horizon", "drone", "Massive 7-voice wide-stereo unison sawtooth cinematic brass swells: 1.2s warm LP filter envelope, attack pitch drift & sub pedal", "V,$^%`[ayb,Ag]'B%G&H-Zc^~[}JoKnL^N$O$_uPCQ5RnSQT8UB@s?9q$@uq;><(@sm$@uq;><(@ss$@uq;><(@sn$@uq;><!Ah]0B%G&H,I@Zc^~[}JoKnL^N$O%_uPCQ5RnSQT8UB@s?8q$O$@ur;><(O%@sl$O$@ur;><(O%@sr$O$@ur;><(O%@sm$O$@ur;><!Ag]1B%G&H,IaZc^~[}JoKnL^N$O%_uPCQ5RnSQT8UB@se$O$@uq;><(O%@sm$O$@uq;><(O%@ss$O$@uq;><(O%@sn$O$@uq;><!Ah]:B%G&H+I0Zc^~[}JoKnL^N$O%_uPCQ5RnSQT8UB@si$@ur;><(@sl$@ur;><(@sr$@ur;><(@sm$@ur;><!Ah]<B%G&H+IqZc^~[}JoKnL^N$O%_uPCQ5RnSQT8UB@sm$@uq;><(@sn$@uq;><(@ss$@uq;><(@sn$@uq;><!Ai]CB%G&H*I#Zc^~[}JoKnL^N$O%_uPCQ5RnSQT8UB@sp$@ur;><(@sl$@ur;><(@sr$@ur;><(@sm$@ur;><!Ai]EB%G&H*I~Zc^~[}JoKnL^N$O%_uPCQ5RnSQT8UB@sv$@uq;><(@sm$@uq;><(@ss$@uq;><(@sn$@uq;><!A[GuH4JqKnL[^~_.PAQ(RPZ^@s?-q;@<(m;@<(s;@<(n;@<", true],
+        ["Additive Pipe Organ", "drone", "Ominous 8-rank additive cathedral pipe organ: C1 sub-octave, C2 fundamental, G2/G3 fifths & E3/E4 major thirds with independent amplitude breathing", "V,$>&`aazAQB$GjH7^~JuKvLr_LP^Q(R7@q?+q,H8,H9,,H:,H;,,,,,,H:,H9,,H8,H7,H6,H5,H4,H3,,,H2,,H3,,,H4,H5,H6!AQ]%B$GjH9IJ^~JuKvLr_jP^Q(R7@q?7q,H8,H7,H6,H4,H3,H1,,,,H3,H4,H6,H7,H8,H9,H8,H7,H6,H4,H3,H1,,,,H3,H4,H6,H7,H8!AQ]&B$GjH2I[^~JuKvLr_sP^Q(R7@qc,H3,,H1,H/,H-,H+,,H-,H/,H2,H3,,H1,H/,H-,H+,,H-,H/,H2,H3,,H1,H/,H-,H+,,H-,H/!AQ]&B$GjH+IB^~JuKvLr_wP^Q(R7@qh,H*,H),,H*,H+,H-,H/,H0,H1,,,H0,H/,H-,H+,H*,H),,H*,H+,H-,H/,H0,H1,,,H0,H/,H-!AQ]'B$GjH+Id^~JuKvLr_zP^Q(R7@ql,H*,H),H(,H',,H&,,,,H',,H(,H),H*,H+,H,,H-,H.,,H/,,H0,,H/,,H.,,H-,H,!AQ](B$GjH,I9^~JuKvLr_|P^Q(R7@qo,H*,H',H&,H',H),H,,H-,H+,H),H&,,H(,H+,H-,H,,H*,H',H&,H',H),H,,H-,H+,H),H&,,H(,H+,H-!](B$GjH$Il^~JuKvLrP^Q(R7@qx,H%,H&,H',H),H*,H),H(,H',H%,H$,H%,H&,H',H),H*,H),H(,H',H%,H$,H%,H&,H',H),H*,H),H(,H',H%!B|G#H-^~[EJvKv_wPGQ4RXSXT>U7@_?7q", true],
+        ["Power-Grid 60Hz Transformer", "drone", "Gritty mechanical 60 Hz sawtooth power-grid drone: asymmetrical tube saturation & slow random-walk narrow resonant bandpass (120–400 Hz)", "V,$^%`Iaqb'Ak](B'G0H?IFZgJiKlLe_UPHQ[RpSUTLU7@q?6q'PG'PC'P@'P;'PB'P?'P@'PB'P>'PA'''PE'PD'PE''PC''PF'PC'PD'PG'PH'PG'PI''PJ''PE'PD'PK'PE'PC'PD'PB''P?'PA'PC'P>'PA'P@'PE'PG'PK''PM!A2],B&G,H:I[ZfJiKlLg_YPMQXRmS[TQU5@p?6q'PH'PG'PC'P@'P;'PB'P?'P@'PB'P>'PA'''PE'PD'PE''PC''PF'PC'PD'PG'PH'PG'PI''PJ''PE'PD'PK'PE'PC'PD'PB''P?'PA'PC'P>'PA'P@'PE'PG'PK'!AmB*G(H1ZhNAO$JlKlLb_LPFQORbS`TUU<@eg!BzA,G#H.I<ZB^*[BJoKo_hPjQFRSSuTLUB@[?Zq", true],
+        ["Singing Bowls: Harmonic Drone", "drone", "Meditative Tibetan singing bowl: three sine oscillators at non-integer ratios (1 : 2.75 : 5.4) with slow unsynced pitch & amplitude LFO shimmer", "V,$>&`^ayb(][F(GpH0^~JvKxLsO$_uPdQ(R7@qm,H1F.,F-,H2F,,F*,H3F(,F',F&,F%,,F&,H2F',F),H1F+,F-,H0F.,H/,F-,H.F,,F*,H-F(,F',F&,F%,,F&,H.F',F),H/F+,F-!]%GqH.I;^~JwKyLsN$O$_zPfQ,R4@n?Zq,H-,H+,H),H',H&,H%,,,H',H),H*,H,,H-,H.,,H-,H+,H),H',H&,H%,,,H',H),H*,H,,H-,H.!]'GpH%Ih^~JxKzLsN$O$_|PlQ.R4?fq,H$,,H%,H',H),H*,,H),H',H%,H$,,H%,H',H),H*,,H),H',H%,H$,,H%,H',H),H*,,H),H'!B&F3]mGeH,JHK}L4_|P[Q:RBSiTBU4IIN$@#>Cm;~;-IX>@q", true],
+        ["Analog Horror: Phantom Tracking", "drone", "Cold uncanny VHS modular drone in A Locrian: Cross-FM tape-saturated sub with heavy slow wow warble, ghostly vowel choir cluster, tracking head hiss & lonely cavernous hollow bell tolls", "V,$^%`Wawb>AWG~H#JoKsN$O&?(q;~'r!AfB&G1H;YV]>Z`N$O&^~JrKvLg_UP?Q8RfSOTAU;?(q,P@,PA,PC,PD,PE,PG,PH,PI,PKr,PL,PN,,PL,PK,PIp,PH,PG,PE,PD,PC,PA,P@,P?!AdB*G%H5IA]<N$O%JsKwLg_zPIQORgSXTQUPVgWXX7e;PPRQLUVVhr;FPQQIRbS^TOUPj;APIQORgSXTQVgw!B|G#H5ZB[F^<_UJlKqP^Q0RSSnT4UIVxW7X:Id}!AQB&]cF>G7H:N%O%J2KuL<_zPTQFR_SeTLUOVoWOX7I[;$@#>Kw;Bw;Dr;>k", true],
+        ["Nightmare Ritual: Abyssal Horn", "drone", "Overwhelming nightmare horror drone in A/Eb: crushing sub-bass pressure wall, relentless wavefolded low brass swells, shrieking bowed sheet-metal, polyrhythmic 2.9 vs 4.7 Hz breath tremor & distorted subterranean vocal-fry roar", "V,$^%`Paub1Ad]<ZeG:H@^~_.JqKuLgP;Q8RgSLT@U<?(q,P<,P=,P>,P?,P@,PA,PB,PCr,PD,PE,PF,PG,PH,PI,PJ,PKv,PL,,PI,PG,PD,PA,P>,P;!AmB*CCDnECG3H;]9Ze[g^~JrKuLe_ePEQ;RgSVTCUFVdWFX7IH?4q,Zf,,Zg,Zh'<'Zi'r'Zj,Zk,Zl,,Zm<,Znv,Zo,Zp,Zq,Zr,'<'Zs'l',Zq,Zn,Zl,Zj,Zg<,Ze!AsB1CwDxE.G*H5Z`N-O%JcKnLg_sPfQOReSqTUUWVxWQXFIa8?_q;8r;4v;<r;4<,!B{G#H9Z]JoKrLC_IPOQARbSbTHUWVlWKX@I4[5N(q!B{G#H8Z]JoKrLC_IPOQARbSbTHUWVlWKX@Im[3N+w!AkB7G'H7IXZeNKO.JmKrLb_jPRQLRgSXTQUVVhWXX7;:?4q;.PVS[X<r;4PQQIRbS^TOUPX7p;&<*:PVQLRgS[TQUVX<w;,<*", true],
+        ["Tanpura: Midnight Bhairav", "drone", "Nocturnal Raga Bhairav drone in C: deep bowed C2/G2 fifths, buzzing jawari 4-string tanpura cycle, gliding flat-2/flat-6 meend melody & soft temple bell harmonics", "V,$^%`UayAiB0CuDwECG3H9IEJnKqLf[B_uPFQ=R_SVTIUBVeWQX6@q?7q!A_B(]0G.H3I^JqKrLg^~[<_zPPQ<R[S^TIUAVhWQX3@hc;~'@lq!AZBaCzDzE1ZTG<H8I<J2KbLC_wPTQDRRSbTNUJVmWTX?@#>Eo1>Cv1q1>Je1>Ex1>Cv1q1>Je1>Ex1>Cv1q1>Je1>Ex1>Cv1q1>Je!AXB1CqDuE<G1H1IdN*O$JsKtLm_wPZQBRWSfTLUCVmWQX14@[u;,@Tp:@_u;.@^r:@ct;0@Yp;$@Rk6<!AQB%F<]aGUH-IVJ^KwLM_zPaQ=RHSnTDU:;(@#>8{;Z>:v;Z>7m", true],
+        ["Tanpura: Cathedral Overtone Choir", "drone", "Sacred modal overtone drone in G: bowed G2/D3 waveguide fifths, deep Miraj tanpura cycle, G1 sub foundation & stereo vowel-morphing throat choir", "V,$^%`[azAiB/CuDwEBG1H8ICJnKrLf[B_wPHQ=R_SXTIUCVfWQX6@pc!AgB-CsDwE@G0H3I^JqKrLg[>_yPOQ>R[S_TJUCVjWQX4@jj!AYB_CzDzE1G<H8I=J2KbLC_wPTQCRRSaTMUIVlWRX=@#>Dj1>Bv1q1>Ke1>Dx1>Bv1q1>Ke1>Dx1>Bv1q1>Ke1>Dx1>Bv1q1>Ke!AdB(]1G'H2I9N)O$JsKuLt_|PIQORgSXTQUPVgWXX7@eo;2PRQLUVVh@jq;2PVS[X<@nq;2PQRbSdTU@hq;2PRRgSXTQX7@gq;2PIQOUPVg@aq!AcB(]3G'H0IhN*O$JtKuLt_|PRQLRgSXTQUVVhWXX7@^v;2PVS[X<@eq;2PGQOSgTXUPVkW[@gq;2PVQLS[TQUVVhWX@eq;2PRSXX7@aq;2PIQOUPVg@[q!ARGqH3JrKtLe^~_(P>Q)RM@n?2q", true],
+        // ── Ambient ──
+        ["Midnight Rain & Thunder", "ambient", "Stereo rainstorm through dual sweeping filterbanks, resonant water drops & distant rolling thunder rumbles", "V,$I%`Wawb'B}G#H6I3^1[FJoKo_ePbQ)RXSqT0UJVyW3X<@et!B}G#H5In^3[EJoKo_ePdQ+RVSsT2UIVzW5X:@c{!AVBsG*HKIGZ[^~[jMcJWKwL]_zP8Q2RpSET7UH;*@#>W?/q4IW>Bo;cIa>_q.IL>Io!B'GLH1MFJ+KRL4_uPfQFRJ.I5@#>@?lq:Ih><t3IB>Bl;)Iq>:x8I1>>n;&I[>@v5I>><j;.Il>>t!AYB'G:H,]5JuKvLi^~PTQ0RVS`T=U4@Ul;y@Rl", true],
+        ["Space Station Airlock", "ambient", "Orbital deck ambiance: low air-circulation murmur, telemetry radar blips in stereo echo & distant hull creaks", "V,$5%`TasbBByARG#H@IE^~[HJoKo_LPHQ0RgSXT:U>@j?4q!A[B'G:H:]7JrKrLK^~_hPNQ:ReS[TIU<I[[C@h?;q;o@es!A.GUH3J+KLL2^~_zPiQ=RVIk0?gq#<#x#<#;:o#<#l#<#o#<#;@v#<#x#<#!AoB5CuDtE:G:H6N,O%JiKnLn_zPTQLRbSdTUUEI4;K@an4@Ro2<!ARB&F:][GeH3J+KrL4PdQ7R?SqT=U:I@;(@#>E?`q;e>Bl", true],
+        ["Noir Bass: Midnight Harbor", "ambient", "Dark foggy waterfront noir ambient in E minor (no bells): beating Reese sub-bass, echoing upright contrabass plucks, stereo harbor wind, distant foghorn brass, PWM haze, bowed cello & breathy alto flute", "V,$r%`Tawb7AcB$G5H<]7Z][A^~_.JoKuLgP;Q7ReSLT>U7?/q,P<,P=,P>,,P?,P@'t'PA,PB,PC,PD,PEp,,,'k'PD,PC,PB,PA,P@'|'P?,P>,,P=j,P<,P;!AWB>CvDyERGBHIIHJ2K^L<^~_UP=Q0ReSKT7UB.@#>N?;q;.l;,y;0p;.k;4p;*v!B|G#HII0[B^e_jJqKsLcPKQ0ReS[T3UKViW5X7l!B|G#HHIq[C^c_jJqKsLcPNQ0RbS^T4UIVkW5X5s!AfB(C@DlENG1H1Ia]1ZW[b^~_zJrKwLcPGQ4RbSTT>U;;0?6q;*<,;Xo;$s;&<*!A<B%G*H,I<]:^~_zJsKwLePOQ2RWS_T=U3c;Pp;Kr;Kn!AkB.CsDuEKG1H0I]N*O$JpKvL`_wPJQ8RXSXTAU?VeWHX18g;4r;*p:<(;*o;*o;(p8<(!AUB<CnDtEEG:H4IBN*O$JfKpLX_zPVQ8RSSdTBU7;Hx4o0n6<(;Hy2p0o8<(", true],
+        // ── Ambient Horror by Decade (60s → 80s → 00s → 20s) ──
+        ["Horror 80s: VHS Slasher Fog", "ambient", "1980s Carpenter-style analog synth horror: ominous pulsing sub bass, detuned PWM dread fog & cold echoing DX7 tubular chimes", "V,$^%`UaubBAeB%G5H9J:K_LC[d^~_1PBQ@RgSQTFU:Z[@q?/q&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<#@qp&<$@eq$<$@qq&<$@jr%<!A:B%G1H4]BN$JtKuLk^~_zPTQ>RbSbTFU<I=[@@j?;q;~'@nw;F@hk!AcB'G:H/]<JvKvLn^~_|P[Q:RXShTFU:IfO$6@am;o@^p;Z@[r!ARB&FL]dGRH2J+KnL4PbQBRPSpTIUBIa,Ie@#>E?gq2I>>@j0Ih>Cy2I@>Bi:I_>Fw4I:>?l;*Ie>Ew2I>>@j0Ih>Ey4IB>@k8IY>Co!BzG#ZHH0IB[EJoKo_cPYQ7RSSlT=UB@[t", true],
+        ["Horror 20s: A24 Braam & Void", "ambient", "2020s elevated psychological horror: massive cross-FM wavefolder braam swell, whispered vocal-fry formants & tinnitus string tension", "V,$^%`cazb.AUG~H#JuKuLi;<@u?+q;`<;7@jr;7<!Ae]@G0H8YeZm^~[gJwKxLg_qP:Q8RjSLTBUHV]WIX4@L?+q;<Zj@wq'Zk'Zl'Zm'Zn'Zo'Zp'Zq'Zr'Zs'Zt'Zv'Zw'Zx'Zy1@Iq'Zw'Zu'Zs'Zq'Zo'Zm'Zk'Zi'@nr;7@Lp!AsB7CvDvE5G:H2N<O%JrKtLn_zPJQBRbS[TLUHVjWQX<Z_I:1@[c;K@jr;U@_o;F<!AaBsG#H6IjNAO%JfKkLa_|PfQ=RSSmTBUSVrWFXB8Im@eh2PVQLRjS[TQUXVhWXX<Bj@aq0PpQBRHSuTFUVVyWIXBBy@[p0<;8PIQORjSXTQUSVgWXX7BhI3@hs4PfQ=RSSmTBVrWFXBBw@cp2<;6PQQLRgSdTUUXVhWXX<BlIh@aq0PpQBRHSuTFUVVyWIXBBz@^p2<!GYH(IYJzKwLq_zPlQUR?;7@W?nq;e<;-@Rr;<<", true],
+        // ── Slow Low Growl & String Harmonics Horror ──
+        ["Abyssal Bow & Sub-Beast", "ambient", "Ultra-low cavern horror: cross-FM snarling A0/Bb0 monster bass growl answered by Penderecki-style minor-2nd string harmonics", "V,$>&`eazb0AWG~H#JuKvLoN9O%@e?(q;y@wr;e@jw;<@_j!Ad]>G.H9YdZj^~[CJvKxLp_RP:Q<RmSGTFUEVTWLX1@j?(q,Zk,Zl,Zm,Zn,,Zo,Zp,Zq,Zr,Zs,@ur,Zt,Zu,Zv,Zw;<@hp,Zv,Zt,Zs,Zr,Zq,Zo,Zn,Zm,Zk,Zj!ApB1CsDvECG:H4N>O%JwKxLs_qPDQ@ReSSTIUEV`WQX7Z^I@6@c?4q;Z@nw;`@ap;K<!AfB5CyDyE-G(H1N)O$JyK{LsP_QQR_SjTXUMVsW[X<Ik;(@e?`q;e@jr;`@_o;K<!AeB3CyDyE,G(H/N*O$J{K{LuPcQSR[SnTZUJVvW[X:I3;U@a?eq;U@gr;Z@Uo;<<", true],
+        ["Glacier Tomb Harmonics", "ambient", "Glacial low-end dread: hollow negative-feedback D1/C#1 growling bass & fragile ice-crystal string flageolet harmonics", "V,$*&`gazb5AmB.CqD+EIG1H<ILZb^~[BJwKxLr_WP=Q;RjSLTFU?@p?9q;y@sp;Z@nr!AfB%G1H6]GZ`[E^~_<JxKyLqP:Q:RgSGTFU:IW?-q;~;-@jk;K@hw!AeB5CzDyE,G(H1N(O$JyK{LsPcQSR_SmTZUMVuW[X<I50@c?eq;P@gp;L<;(@aw;R<!AUBUCzDzE*G1H6J2KeL4PfQLRXSpTUUH;*Ij@#>B?jq;8I:>?r;@Il>Ej;:I<>@r;DIc>>v!AkB3CuDwE5G:H0N+O$JxKyLt_zPTQIR[ScTQUHId;<@aw;`@^p;U@Up;<<", true],
+        ["Eerie Vocal Formants", "ambient", "Haunting stereo-spread sawtooth pad through 3 parallel resonant bandpass vowel formants morphing slowly ('ooo' to 'ahh') over 15 seconds", "V,$>&`aazb*Ah]9B'G%H3I-JvKwLrN*O$_zPHQQRjSWTUUXVfWZX;@p?9q,,PI,UY,PJQPSXTTVgWYX<,PKRkUZ,PM,PNSYX=,POU[X>,PQQOSZX?,PRVh,PSRlS[TSU]WX,PTX@,PU,,,,,PT,PSX?,PRRkSZTTU[WY,PQVg,POQPSYX>,PNUZX=,PMSXX<,PK,PJRjUY,PIQQSWTUVfWZX;,UX,PH!Ag]<B'G%H2ItJvKwLrN+O$_zPIQQRjSXTUUXVgWZX;@pe,PJ,PKUY,PLQPRkSYTTWYX<,PMUZVh,PNX=,PPSZ,PQU[X>,PRQOS[X?,PSTSU]WX,PTRlS]ViX@,PU,PV,,,,PU,PT,PSRkS[VhX?,PRTTU[WY,PQQPSZX>,PPUZX=,PNSY,PMX<,PLUYVg,PKQQRjSXTUWZX;,PJUX,PI,,!Ai]>B'G%H0I?JvKwLrN+O$_zPIQQRjSWTUUXVgWZX;@pk,,,,PJSXUY,PKQPTTWYX<,PLRkUZ,PMSY,PNX=,PPSZU[Vh,PQX>,PRQOS[X?,PSTSU]WX,PTRlX@,PU,S],PV,PU,,PTS[,X?,PSRkU[,PQSZTTWY,PPQPX>,POSYUZVgX=,PM,PLSXX<,PKUY,PJQQRjTUWZX;,PISWUX!Ah]7B'G%H1IdJvKwLrN+O$_zPIQQRjSXTUUXVgWZX;@pm,PJ,UYVh,PKQPSYTTWYX<,PLRkUZ,PN,POSZX=,PPU[,PRS[X>,PSQOViX?,PTS]TSU]WX,PURlX@,PV,,,,,PU,PTX?,PSRkS[U[,PRTTWY,PQQPSZVhX>,POUZX=,PN,PMSYX<,PLUY,PKQQRjSXTUWZX;,PJUXVg,,PI!ASGuH.JwKxL@^~_:PAQ(RP@e?-q", true],
+        ["Creepy Carnival: Abandoned Midway", "ambient", "Pitch-black 3 AM fairground ambient in B Locrian: low generator sub-rumble, distant fog-muffled calliope ghost, scraping rusted carousel iron axle, tent-canvas wind & mournful subterranean tuba groans", "V,$r%`Wawb<A_]5Z[G:H;[C^~_1JrKvLhP<Q5ReSJT=U6?*q;Zr;Ap;Kw!A8B(G'H5I@]:N$O%^~JcKnLX_zPMQ8R_SZTAU54g0t,t2p.p0p.<&;:o0p0k2u0s1<'!AoB1CuDvEEG.H4I_N'O$JqKvLf_wPHQ>R[SWTFUBVdWKX3;2?<q;*r;&o6<(;>m;(p:<*!B}G#H=I0[B^e_lJqKtPHQ0R_SWT4UDVdW7X1g!B}G#H;Iq[C^c_lJqKtPJQ1R[SYT5UAVfW7X/m!AgB(CBDmENG1H7IX]3ZY[a^~JrKwLe_zPDQ5ReSRT?U;;J?0q;&p;$<*;Bm;$p:<*", true],
+        ["Creepy Carnival: Mirror Maze", "ambient", "Claustrophobic dark funhouse ambient in Eb Minor: beating tritone sub-Reese, clashing detuned low calliope organ clusters, hollow bass-clarinet sighs, distant vocal-fry murmurs & creaking floorboard knocks", "V,$^%`Wawb:Ac]7Z]G7H<[B^~_0JqKuLhP=Q7ReSKT>U7?.q;Pr;<p;Fk!A;B%G*H1I<]<N$O%^~_yJsKwLfPNQ4R[S[T>U5?:q;Kp;Ap;Fp!A=B%G*H0Ie]:N$O%^~_yJtKwLfPQQ5RXS_T@U4e;Fp;Fp;Fp!A[B3CqD-ENG0H6IEN)O$JfKqLZ_zPOQ;RZS^TCU;;*f8p4n6<(;@n6p4r6<(!AeB0G%H4I`N<O'JcKnL[_zPRQLRgSXTQUVVhWXX7;X?9q2PVS[X<r0PIQOSXUPVgX7n0<&;BPQQIRbS^TOVhr0PRQLRgSXTQUVp2PIQOUPVgn0<&!AVBeCqDpE_G>H9I?_eP@Q:RbSOT@UB8@#>I?:q;6k;>v;:k", true],
+        ["Avant-Horror: Cult Tape 81", "ambient", "Archive 81-inspired uneasy cult horror (no percussion): microtonal tape-warped contrabass reed, clashing quarter-tone harmonium, hypnotic pulsing tuning-fork resonance, close tape hiss, abrupt low brass swells & mechanical clicks", "V,$^%`Bajb(A^B5CsD,ELG0H=IL]:ZYN$O%^~_IJqKuLgPEQ:RcSUTBU=?-q;Zr;Pp!A<B*G*H2Ia]IN$O%^~__JrKvLfPOQ8R[S_TBU8?9q;Fw;Fp;Fm!ASB$GLH/I>]0[>N$O$_jJqKuLePRQLRXS]TQU;v;~'r;Fp!BzG#H3I<ZD[F^@_CJnKrPYQ2RQSjT7UFVuW8X7v!AhB(CBDmELG1H8IW]5ZZ[d^~JqKcLc_UPDQ7ReSRT@U<;.?-q;,<&;>w;0<&;*l:<&!AUBsClDfE^G7H1J#KBL+_9PdQDRXSqTHUKVyW=X;Id0@#>B?eq:l;*t4u;6l8m;.x", true],
+        ["Analog Horror: VHS Occult Broadcast", "ambient", "Eerie degraded-VHS occult ambient in C# Phrygian: slow hypnotic saturated sub-pulse, tracking tape hiss, warbling ghostly vowel choir, hollow resonant bells & cold modular PWM drone", "V,$^%`Taub@A`B%G<H<]3Z_[aN$O$^~_1J`KpLRP?Q5ReSNT>U7?,q0<(q0<(q0<(r0<(q0<(p0<(w0<(q0<(p0<(m0<(p0<(q0<!B|G#H4ZB[F^<_UJlKqP^Q0RSSnT4UIVxW7X:I<u!AdB*G%H6IC]:ZWN$O%JqKuLf_zPIQORgSXTQUPVgWXX7i;FPRQLUVVhr;FPVS[X<n;FPIQOSXUPVgX7o!AQB&]cF>G7H9N%O%J2KrL<_zPTQFR_SeTLUOVoWOX7Ia0@#>K?]q;0w;,l;4l;.p;,|!A4B&G*H.Id]<N$O%^~_wJrKvLePTQ7RXScTAU6d;Zr;Zp", true],
+        ["Analog Horror: Uncanny Corridor", "ambient", "Liminal psychological-thriller VHS ambient in Eb Minor: breathing modular sub, heavy 6.2 Hz flutter-tape synth motif, hollow glass/iron bells, high ghostly choir sighs & mid-loop tape crease dropout", "V,$I%`UaubBA_]5Z[G9H:[AN$O$^~_7JqKuLfP>Q5ReSLT>U6?.q;Kr;<j;Aw!A7B'G,H2IBZZN-O%^~_uJOKhLKPTQ7R[ScT@U5,k,<&w,<&r,<&k.<(;.p,<&w,<&n,<&m0<(!AQB&]cF>G7H7N%O%J2KsL<_zPTQFR_SeTLUOVoWOX7Ic;&@#>K?_q;8k;6x;:k!AcB.G%H1I<]9N$O%JrKvLf_|PGQORgSgTXUPVkW[X<;*w;.PISXTQVgWXX7p;,PRQLUVVhp;(<*;(PIQOUPVgn;&<*!B|G#H5ZB[F^<_UJlKqP^Q0RSSnT4UIVxW7X:I[w;jH*Z9.H5ZBq", true],
+        ["Nightmare Ritual: Apprehension Engine", "ambient", "Nightmare-fuel horror soundscape in C/F#: Cross-FM distorted sub-pressure & wavefolded brass swell, dual stereo shrieking bowed metal wheels, chaotic 3.7 vs 5.3 Hz panting breath & erupting dissonant horn blasts", "V,$I%`Raub3AZG~H#JiKqLe?+q;Zr;Pv!AiB(C:DlEIG7H?Y_]:Zd^~JoKtLf_@P?Q8RgSNTAU@?+q,Ze,Zf,Zg,Zh,Zi,Zj,Zk,Zlr,Zm,Zn,Zo,Zp,Zq,Zr,Zsv,Zt,,Zq,Zn,Zj,Zg,Zd!AsB1CwDxE.G*H4Z`N-O%JcKnLf_sPfQOReSqTUUWVxWQXFI9.?^q;0r;,w;4r;0<,!AsB1CwDxE.G*H3Z`N-O%JcKnLf_sPfQOReSqTUUWVxWQXFIh:?_q;0r;.w;6r;,<,!B{G#H:Z]JlKqLC_IPOQARbSbTHUWVlWKX@I3[4N)t!B{G#H9Z]JlKqLC_IPOQARbSbTHUWVlWKX@In[3N,z!AmB*CCDnECG3H>]9Zm[g^~JRKpLO_qPEQ;RgSVTCUFVdWFX7IU;-?1q6<(;0r8<(;.v:<*", true],
+        ["Tanpura: Esraj & Monsoon Rain", "ambient", "Monsoon-raga ambient in E Dorian: bowed E2/B2 fifths, shimmering E-tuned tanpura, gliding bowed esraj waveguide melody in stereo echo & soft sweeping monsoon rain", "V,$^%`WaybEAiB0CuDwEBG3H7IDJnKqLf[C_sPIQ=R]SYTIUAVgWQX6@p?;q!A_B']/G.H2I^JqKrLg^~[?_zPRQ<RZS`TIUAVjWQX3@gg;~'@jq!AYB_CzDzE1G>H7I=J2KbLC_wPWQCRQSdTMUIVnWRX=@#>Ds1>Bv1q1>Ie1>Dx1>Bv1q1>Ie1>Dx1>Bv1q1>Ie1>Dx1>Bv1q1>Ie!AlB1CvDvE>G3H3IbN+O%JkKpLh_wPQQ?R[S`TIUGVjWPX80@a{;$@Yp4@[o8@gx;(@_o6@ev;&@^p4@_o:@Wm4<!BzG'H)I1JrKtL][E__P[Q,RMSlT0USVvW4XF@eh!BzG'H)IqJsKtL][F_aP_Q-RKSnT1UPVxW5XC@cl", true],
+        ["Handpan: D Kurd", "ambient", "92 BPM Pure Acoustic Handpan (Hang Drum) in D Kurd: 6-voice round-robin linear physical modal resonators (1x/2x/3x with soft thumb tap & overlapping ring) + hollow Helmholtz \"Gu\" shell thump", "Va#H$`CajAQB<DyEIG&H1J+KXL+_WPAQIR[SKTDUDVQW>X4I@@#>Lj0>@{2u1>Ar1n4>Bx0>Ch4>Bu!AQB<DyEIG&H1J+KXL+_WPAQIR[SKTDUDVQW>X4Ia%@#>Bq/>Lj2>Jy2>Is2>Mg2>Kq2>Jy2>Mi!AQB<DyEIG&H1J+KXL+_WPAQIR[SKTDUDVQW>X4IH(@#>Dv/>Al2>Bv2s3>Cj1>D{2>Bo3>Ci!AQB<DyEIG&H1J+KXL+_WPAQIR[SKTDUDVQW>X4IX*@#>Ax0>Cr2>Eq2s2j1>Bv3>En3q!AQB<DyEIG&H1J+KXL+_WPAQIR[SKTDUDVQW>X4I<,@#>Ey0>Fu2>Bo2o2>Gn2>Ds2>Im4>Bz!AQB<DyEIG&H1J+KXL+_WPAQIR[SKTDUDVQW>X4Ie.@#>Bx1t1>Fs2>Cl4>Dr0>Bn3>Cv!AXB:G,H7J+KXL2MT_@P?QCReSLT=U1V`W7X*@#>B?9q(>1x&><j(>Bq(>1x&><j(>Bq(>1x&><j(>Bq(>1x&><j(>Bq(>1x&><j(>Bq(>1x&><j(>Bq(>1x&><j(>Bq(>1x&><j", true],
+        ["Vibraphone: Midnight Jazz", "ambient", "84 BPM Late-Night Jazz Vibraphone: 6-voice round-robin 1x/4x/9.2x ringing aluminum modal bars rolling lush Dm9 -> G13 -> Cmaj9 -> A7b9 voicings", "V[#d#`GARB,DzEBG%H-J+KZL+_RPAQIRbSUTDU>VbW;X,I>@#>Ev.{0>Cs,>Iq0>Dm!ARB,DzEBG%H-J+KZL+_RPAQIRbSUTDU>VbW;X,Ic#@#>Cy1>Fg.>D?Zq.v->En!ARB,DzEBG%H-J+KZL+_RPAQIRbSUTDU>VbW;X,IF$@#>D}1>Bm1>Fl,?cq,>Hn!ARB,DzEBG%H-J+KZL+_RPAQIRbSUTDU>VbW;X,IZ%@#>F?[q1>Cn1l-}0>Bo!ARB,DzEBG%H-J+KZL+_RPAQIRbSUTDU>VbW;X,IB&@#>I?`q1>El1>Dm0>Eg.>D?]q!ARB,DzEBG%H-J+KZL+_RPAQIRbSUTDU>VbW;X,I_,@#>B?^q,>Js1>El0>Bm", true],
+        ["Glockenspiel: Starlight Lullaby", "ambient", "96 BPM Sparkling Concert Glockenspiel in F Major: 5-voice round-robin 1x/2.76x/5.4x bright steel modal bars in C5-F6 over a soft lullaby pad", "Vd#d#`KanB0DyE:G$H<J#KWL+_WPAQJR_SPTEUFVYW>X4I@@#>H?hq2>Io2>Ku2>Fl!B0DyE:G$H<J#KWL+_WPAQJR_SPTEUFVYW>X4Ia&@#>C?eq2>Dq2>Ft0>Hq!B0DyE:G$H<J#KWL+_WPAQJR_SPTEUFVYW>X4IH(@#>D?aq2>Cs2>Et0>Lx!B0DyE:G$H<J#KWL+_WPAQJR_SPTEUFVYW>X4IX*@#>F?cq2>Eo2>Gu4>Ct!B0DyE:G$H<J#KWL+_WPAQJR_SPTEUFVYW>X4.@#>G?eq2>It2>Dl!A]B'G:H-]@JeKlLK^~_cPYQ3R[SfTBU:m2v2n2o2<!A]B'G:H+]@JeKlLK^~_cPYQ3R[SfTBU:t2s2o2n2<", true],
+        ["Kalimba: Sunset Thumb Piano", "ambient", "100 BPM Acoustic African Kalimba (Mbira) in G Major: 6-voice round-robin clamped-tine 1x/6.27x/17.5x modal resonators with wooden resonator-box thumb tap", "Vg#d#`>acB5DuENG%H7J#KUL+_IPAQIReS[T@U;VkW8X-IA@#>J{.>Du.>Et.>Fg.>Jo.>Hz!B5DuENG%H7J#KUL+_IPAQIReS[T@U;VkW8X-I`$@#>D?^q.>Bl.>Cs.>It.>Dl!B5DuENG%H7J#KUL+_IPAQIReS[T@U;VkW8X-IH&@#>F?Zq.>Ij.>Dv.>Gx.>Fg!B5DuENG%H7J#KUL+_IPAQIReS[T@U;VkW8X-IX(@#>H?cq.>Di.>Bm.>J}.>Il!B5DuENG%H7J#KUL+_IPAQIReS[T@U;VkW8X-I=*@#>E?`q.h.>Jj.>E?`q.>Fq!B5DuENG%H7J#KUL+_IPAQIReS[T@U;VkW8X-Id,@#>C?^q.>Hs.>Dh.>Cx.>Dq!AVBBG*H/J+KRL/MS_:PDQ@R[STT:U7VdW7X+@#>@c(>5x&><j(>@q(>5x&><j(>@q(>5x&><j(>@q(>5x&><j", true],
+        ["Tubular Bells: Cathedral Chimes", "ambient", "72 BPM Orchestral Tubular Bells in D Minor: 6-voice round-robin 1x/2.76x/5.4x inharmonic bronze modal chimes with cathedral reverb", "VS#d#`NasAQB1D{E<G%H1J+K[L+__PAQJR_SPTGUMVYWCX>I?@#>Lv;*m!AQB1D{E<G%H1J+K[L+__PAQJR_SPTGUMVYWCX>Ib(@#>Iy;*>Jn!AQB1D{E<G%H1J+K[L+__PAQJR_SPTGUMVYWCX>IG.@#>K};*m!AQB1D{E<G%H1J+K[L+__PAQJR_SPTGUMVYWCX>IY2@#>J{;*>In!AQB1D{E<G%H1J+K[L+__PAQJR_SPTGUMVYWCX>I<8@#>Hx;(>Lv!AQB1D{E<G%H1J+K[L+__PAQJR_SPTGUMVYWCX>Ie;&@#>It;&>Ns", true],
+        ["Singing Bowls: Tibetan Temple", "ambient", "64 BPM Meditative Tibetan Singing Bowls: 4-voice suede-struck 1x/2.76x/5.4x bronze modal bowls layered with 2 continuously bowed rim-friction modal bowls", "VN#d#`UawASB1D{E3G$H+J2K^L2_hPAQKR[SPTIUIVYWDX7I=@#>Kt;6>D|!ASB1D{E3G$H+J2K^L2_hPAQKR[SPTIUIVYWDX7Id.@#>E{;4>Jj!ASB1D{E3G$H+J2K^L2_hPAQKR[SPTIUIVYWDX7IG8@#>G?^q!ASB1D{E3G$H+J2K^L2_hPAQKR[SPTIUIVYWDX7IY;*@#>Ix!ASBzD{E3G$H3JrKuL2_qPAQKR[SPTIUIVYWDX7I@@:t;&<&l;&<!ASBzD{E3G$H1JtKuL2_qPAQKR[SPTIUIVYWDX7Ia*@7{:<&l:<", true],
+        ["Gong: Concert Tam-Tam", "ambient", "Single-channel Bronze Gong & Tam-Tam (Ch 0 only): off-carrier coupled nonlinear modal strike (1.59x/3.18x/6.36x, wgFb=-0.996) layered with deep F1/D1 sub fundamental, automated 1s 3.49x pure-sine FM bloom & concert hall reverb", "V5%<(`>awB.D#E0F9]a[OMSN$O$GzH1JCK{L<_aPHQJRKSRTGUYV]WEXj@W>F?0q#LgFsB%5LuFB<;~;TL<F9B.#@g>Rn#LhFzB%7LvFC<", true],
+        // ── One-Shot SFX ──
+        ["Arcade Power-Up Fanfare", "sfx", "One-shot retro game pickup: sparkling ascending NES pulse arpeggio, harmonized FM bell chime & stereo echo shimmer", "V~-T$`@ahb0A1GUH<J+KRL2^~_LPnQ(REIG?[q'<#u'<#t'<#u'<#r(<#u(<#t8<(!A'GUH6J+KTL2^~_UPnQ(REI[.{'<#u'<#t'<#v'<#u(<#r8<(!ARB&FC]aGeH9J+KjL4_uPdQ7R?SqT=U:;.@#>P?hq.>Wx", false],
+        ["Boss Explosion & Debris", "sfx", "One-shot cinematic detonation: transient crack, sub shockwave, roaring lowpass-swept fireball & tumbling metallic debris", "V~-?%`Nasb(AZB:GqHLJ+KjL2Mw^~_:P8Q.RjSET7U<Za@#>e?-q!B{A[G*HFIIZe^~[qJ+KmLM_hPDQ0RmSVT8UM@#>c?7q!BzG(H:IZZ:[jJ#Kg__PTQ4R[SdT:UM@#>Yc.>Ln!ARB&FW]qGeH3J+KZL4_qPdQ7R?SqT=U:4I5@#>G?bq2Ij>@m5I>><x:Iq>7i;&IG>3t", false],
+        ["Quantum Warp Teleport", "sfx", "One-shot sci-fi phase shift: fluttering cross-FM upward spiral, wavefolded shimmer sweep & crystalline implosion pop", "V~-i$`Tasb9ARG~H#JCKULC@q?iq&?>q&t&t&t&s&t&t&t&s&t&t&t&t%<!AXYbZtG3H;IGNNO.[@JHK^LC_uPYQBR[SiTIUE@qq&t&t&s&t&t&t&s&t&t&t&s&t&t$<!ARB&FL]^GUH?J+KeL4_zPdQ7R?SqT=U:M8IY;A@#>W?eq!BuG#H5^:[lJ<KcPjQFRVSvTLUJ;>@#>N?[q", false],
+        // ── Game Effects ──
+        ["Game: Coin & 1-Up Chime", "sfx", "One-shot arcade pickup: gleaming B5->E6 gold coin ping followed by a bright 6-note 1-Up fanfare", "V~-Y$`9aab*A1GUH:J+KXL2^~_BPnQ(REII?gq(<#v4<(.e(<$t(<$z(<$m(<$s(<$v2<(!ARB&F<]^GeH6J+KeL4_jPdQ7R?SqT=U:I[)@#>R?lq;>>Eq:>Ut", false],
+        ["Game: Retro Jump & Bounce", "sfx", "One-shot platformer physics: springy upward jump pitch sweep followed by a rubbery pinball double-bounce boing", "V~-;$aYA6GUH<J+KOL>^~_:PnQ(REIIM@@qo$s$t$s$s$s$s$s$s$t$s$s$<!AWGNH?IYM:NCO1J/KaLC^~[j_BPOQBR_S`TIU<;0@#>Wx8NIO.>Nv", false],
+        ["Creepy Music Box: Horror Stinger", "sfx", "One-shot horror jump cue: fragile antique music-box melody hits a sour detuned tritone & erupts into a wavefolded Cross-FM braam and bowed violin screech", "VP(+%`Uawb3AQB']dF:GYH?J#KnL2_wPeQ:RKSrT@U@IL@#>L?eq2t2p2o4p8N.O'x!AYG~H#J4Ki;{?(q;7<!AfB.G>HCYhZqMD^~_qJ>KrLRPDQ:RgSUTBUB;{?4q;2<!AmB0CsDuECG:H3N,O%JCKqL`_zPhQIRbSrTOUMIa;{?kq.r;*<", false],
+        // ── Music ──
+        ["Neon Outrun Drive", "music", "118 BPM Synthwave: driving 16th octave bass, sidechain-ducked PWM chords, gated snare, bell arp & soaring vibrato lead", "Vs#H$`Bapb0AhB%G5H;J6KUL>[e^~_(PHQ=RgSYTBU:Z[?4q#}#e#}#e#}#e#}#e#}#e#}#e#}#e#}#?0q#}#e#}#e#}#e#}#e#}#e#}#e#}#e#}#l#q#q#q#q#q#q#q#q#q#q#q#q#q#q#q#l#}#e#}#e#}#e#}#e#}#e#}#e#}#e#}#g#}#e#}#e#}#e#}#e#}#e#}#e#}#e#}#?0q#}#e#}#e#}#e#}#e#}#e#}#e#}#e#}#l#q#q#q#q#q#q#q#q#q#q#q#q#q#q#q#l#}#e#}#e#}#e#}#e#}#e#}#e#}#e#}#<!AVB(GqHCJ+KVL2Mk^~_#P:Q(Rb@#>a?4q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q!A;B%G1H6]<N%JRKcLK^~_sP[Q3RbShT=U:Y*ICq2m2x2l2s2m2x2l!AZBgG1H=ZXJ+KXL2M]_ePCQ:R[SaT.UXVpW0X[&@#>aj*q*q*q*q*q*q*q*q*q*q*q*q*q*q*q$>Pq#q!AqBzG'H1J#KKL/_5PtQ:RPSyT=UVIb@#>7?nq$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q#q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q#q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q#q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q#q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q#q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q#q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q#q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq#>7q!ARB&F9]^GeH1J+K_L4_nPdQ7R?SqT=U:Id@#>E}$t$u$v$e$t$u$v$?Tq$u$t$v$e$u$t$v$l$u$t$v$e$u$t$v$?Vq$u$t$v$e$u$t$v$g$t$u$v$e$t$u$v$?Tq$u$t$v$e$u$t$v$l$u$t$v$e$u$t$v$?Vq$u$t$v$e$u$t$v!AeB&GBH7]3N,O%J@K^LF^~_nPdQ7R[SlTBU:II?`q&o$o$p&o&t&p$o$o(n$t&s$t$u&o&q(o$p(m$?eq&o$n$o&o&z&o$o$p(m$x&n$m$s&s&t&p$o$o", true],
+        ["Acid Warehouse 303", "music", "132 BPM Acid Techno: screaming high-Q resonant 303 acid line with filter automation, sidechained Reese stabs & 909 drums", "V|#H$`<anb:AlG(H<Zd[t^~_BJ2KSLEPAQ_RmIL?<q#q#}#e#PB<#t#n#o#PCs#<#x#j#PD}#<#c#n#PEv#q#}#e#PF<#t#n#o#PGs#<#x#j#PH}#<#c#n#PJv#q#}#e#PK<#t#n#o#PLs#<#x#j#PM}#<#c#n#PNv#q#}#e#PO<#t#n#o#PPs#<#x#j#PQ}#<#c#n#PRv#q#}#e#PQ<#t#n#o#PPs#<#x#j#PO}#<#c#n#v#q#}#e#PN<#t#n#o#PMs#<#x#j#PL}#<#c#n#PKv#q#}#e#PJ<#t#n#o#PIs#<#x#j#PH}#<#c#n#PGv#q#}#e#PF<#t#n#o#PEs#<#x#j#PD}#<#c#n#<!AVB(GqHEJ+KVL2Mm^~_#P:Q(RbZ[@#>a?0q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q$>Pq!AjB%G,H7]BZ_[@N&^~_hJCKaLHPNQFRgS[TLUEY(I[m&<$,(t%<#(n&<$,(t%<#(n&<$,(t%<#(n&<$,(t%<#!AqBzG'H3J#KFL/_3PtQ:RPSyT=UVI@@#><?oq$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq$KF><q$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq$KF><q$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq$KF><q$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq$KF><q$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq$KF><q$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq$KF><q$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq$KF><q$KT>Wq$KF><q$KT>Wq$KF><q$KT>Wq$KF>>q$KV>Yq!AZBgG1H:ZFJ+KSL2M]_IPCQ:R[SaT.UXVpW0X[IY&@#>ah*q*q*q*q*q*q*q*q*q*q*q*q*q*q*q!ARB&FN]gGeH/J+KXL4_wPdQ7R?SqT=U:Ij,@#>I?[q;*q;*q;*q", true],
+        ["Chiptune Boss Rush", "music", "148 BPM 8-bit NES Action BGM: twin 25% & 12.5% pulse leads, rapid chord arpeggios, triangle bass & bitcrushed noise drums", "V+$H$`.aUA1GUH8J+KML2^~_5PnQ(REIFN-O$?`q#<#t#<#u#<#v#<#o#<#n#<#m#<#u#<#r#<#p#<#o#<#o#<#p$<$j$<$v#<#t#<#u#<#v#<#s#<#o#<#o#<#o#<#p$<#o#o#<#p#<#o&<$##t#<#s#<#s#<#t#<#o#<#p#<#o#<#o#<#p#<#r#<#s#<#t#<#p$<$m$<$z#<#o#<#o#<#p#<#o#<#o#<#p#<#o#<#p#<#t#<#v#<#u#<#r&<$#!A%GUH1J+KHL2^~_7PnQ(REIax#t#u#j#t#u#j#t#u#j#t#u#j#t#u#j#t#u#t#j#u#t#j#u#t#j#u#t#j#u#t#j#j#u#v#h#u#v#h#u#v#h#u#v#h#u#v#h#p#u#t#j#u#t#j#u#t#j#u#t#j#u#t#j#v#t#u#j#t#u#j#t#u#j#t#u#j#t#u#j#o#u#t#j#u#t#j#u#t#j#u#t#j#u#t#j#o#u#t#j#u#t#j#u#t#j#u#t#j#u#t#j#p#u#t#v#e#u#t#v#e#u#t#v#e#u#t#v!ASGuH<J+KKL@^~_#PAQ(RP?;q#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<#h#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<#?7q#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<#d#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<#j#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<#c#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<#c#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<#d#<#}#<#e#<#}#<#e#<#}#<#e#<#}#<!AVB(GqH@J+KRL2Mk^~_#P:Q(RbZ@@#>a?/q%>Pq%>aq&>Pq$>aq&q%>Pq%>aq&>Pq$>aq&q%>Pq%>aq&>Pq$>aq&q%>Pq%>aq&>Pq$>aq&q%>Pq%>aq&>Pq$>aq&q%>Pq%>aq&>Pq$>aq&q%>Pq%>aq&>Pq$>aq&q%>Pq%>aq&>Pq$>aq!AZBgG1H7Z6J+KNL2M]_.PCQ:R[SaT.UXVpW0X[IW$@#>7q$>aq$>7q&q$>aq$>7q#q%q$>aq$>7q&q$>aq$>7q#q%q$>aq$>7q&q$>aq$>7q#q%q$>aq$>7q&q$>aq$>7q#q%q$>aq$>7q&q$>aq$>7q#q%q$>aq$>7q&q$>aq$>7q#q%q$>aq$>7q&q$>aq$>7q#q%q$>aq$>7q$>Pq$q$>aq#q#q#q", true],
+        ["Dub: Midnight Stepper", "music", "136 BPM Space Dub: deep sub bass, echo-drenched snare & skank chords through multi-tap stereo delay & dreamy dub flute", "V#$H$`NaqbKATGuH?J<KZL@^~_#PAQ(RP?9q$<##q#<#t#<#i$<##v%<#o$<##q#<#u#<#h$<##v%<#o$<##q#<#u#<#h$<##v%<#p$<##q#<#u#<#t$<##j%<#v$<##q#<#t#<#i$<##v%<#o$<##q#<#u#<#h$<##v%<#o$<##q#<#u#<#h$<##v%<#p$<##q#<#u#<#t$<##j%<!AVB(GqHBJ+KWL2Me^~_#P:Q(Rb@#>a?-q*q&>Pq&>aq*q&>Pq&>aq*q&>Pq&>aq*q&>Pq&>aq*q&>Pq&>aq*q&>Pq&>aq*q&>Pq&>aq*q&>Pq!AZBgG1H;ZWJ+KVL2M]_wPCQ:R[SaT.UXVpW0X[IG*@#>aj2q(>7q,>aq2q(>7q,>aq2q(>7q,>aq2q(>7q!AqBzG'H0J#KHL/_7PtQ:RPSyT=UVId@#>7?qq$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq$>7q$>Pq!A]BUCsDtE@G_H8J/KRL4_sPYQ3RPShT=U?I<&@#>N}*>Im*>Ns*>In*>Nr*>In*>Ns*>In*>Ny*>Im*>Ns*>In*>Nr*>In*>Ns*>In!AVB7CnDtE@H4N+O%JMK_L@_zPYQ7RPSfTBU:Ia##}&o$o&p&o(<############t&s$s&t&n(o$n(<####{&o$n&o&o(<############v&p$o&o&p(o$q(<#", true],
+        ["Baroque Harpsichord Fugue", "music", "114 BPM Physical-Modeling Chamber Fugue in D Minor: bright Karplus-Strong harpsichord, bowed cello & wooden clarinet", "Vp#H$`IapAZBnCyDyE0GEHIJ/KRL4_aPYQ3RPShT=U?IB@#>N?^q$t$u$o$o$p$o$p$r$s$r$s$s&l&w$p$o$o$p$t$t$p$o$o$p$o$p&m&}$o$o$p$o$t$u$o$o$p$o$o$o$u$t$p$o$p$r$s$r$s$s$r$p$o$o$p$o!AYBjCxDxE3GBHCJ/KRL4__PYQ3RPShT=U?I^@#>Kv$l$y$i$v$l$x$j$y$n$x$j$p$m$x$j${$l$y$i$v$j$u$m$v$j$u$m$p$l$v$u$r$t$u$j$m$u$v$h$p$t$v$i$o$t$u$j$o$u$v$h$s$t$w$h$s$x$n$m$v!AmB0CsDuECG:H<N,O%JRK]LH_jPNQ=R[S]TFUEViWLX:I<?9q*x*j*x*o*v*o*p*j*v*o*s*s*r*p*j!A]B.CqD.EEG>H8N+O$JKKXL>_lPWQ=RVSfTFU?Ie;*}&o&o&p&o&s&r&s&o&p&o&o&o&t&r*<#######", true],
+        ["CS-80 Brass: Blade Runner", "music", "Massive 7-voice wide-stereo unison sawtooth CS-80 brass swell: slow 1.2s warm LP filter envelope & organic attack pitch drift", "V,$5%`Tawb(Ag]'B%G%H-Z`^~[|JnKmL^N$O$_uPDQ5RnSRT8UB@s?7q$@uq;5<'@sm$@uq;5<'@sn$@uq;5<'@ss$@uq;5<!Ah]0B%G%H,I@Z`^~[|JnKmL^N$O%_uPDQ5RnSRT8UB@sg$O$@ur;5<'O%@sl$O$@ur;5<'O%@sm$O$@ur;5<'O%@sr$O$@ur;5<!Ag]1B%G%H,IaZ`^~[|JnKmL^N$O%_uPDQ5RnSRT8UB@so$O$@uq;5<'O%@sm$O$@uq;5<'O%@sn$O$@uq;5<'O%@ss$O$@uq;5<!Ah]:B%G%H+I0Z`^~[|JnKmL^N$O%_uPDQ5RnSRT8UB@sj$@ur;5<'@sm$@ur;5<'@sx$@ur;5<'@sh$@ur;5<!Ah]<B%G%H+IqZ`^~[|JnKmL^N$O%_uPDQ5RnSRT8UB@sv$@uq;5<'@sj$@uq;5<'@sq$@uq;5<'@so$@uq;5<!Ai]CB%G%H*I#Z`^~[|JnKmL^N$O%_uPDQ5RnSRT8UB@sz$@ur;5<'@sl$@ur;5<'@sm$@ur;5<'@sr$@ur;5<!Ai]EB%G%H*I~Z`^~[|JnKmL^N$O%_uPDQ5RnSRT8UB@st$@uq;5<'@sq$@uq;5<'@st$@uq;5<'@si$@uq;5<!AYGuH2JqKlLY^~_1PAQ(RPZY@q?+q;7<'m;7<'z;7<'s;7<", true],
+        ["Noir Bass: Smoke & Asphalt", "music", "96 BPM Neo-Noir Trip-Hop in F Minor (no bells): overdriven electric noir bass & deep sub, dusty kick, sidechained analog pad, bowed viola, warm trip-hop snare, brushed hat & smoky bass-clarinet lead", "Vd#H$`@apb.AeB%G7H:IM].Z^[d^~_*J6KXLBPEQ<ReSUT@U7?0q$<#q$<#t$u$<#o#o$p#<#m$<#q$<#u$t$<#o#p$m#<#o$<#q$<#u$t$<#s#o$n#<#l$<#x$<#t$t$p$l$n#<#r$<#x$<#m$n$<#s#r$r#<#r$<#q$<#t$u$<#o#o$n#<#m$<#q$<#u$t$<#p#o$m#<#k$<#}$<#o$o$p$n$p#<!ATGqH2^~_#J>K]LIP=Q)RV?0q+<#q'<#o+<#q'<#o+<#q'<#p+<#q'<#v+<#q'<#v+<#q'<#m+<#q'<#k+<#x'<!AUB(GnH:J+KWL2Mg^~_#P9Q)Rb@#>W?0q(>4q&>Iq(>Wq(>4q&>Iq(>Wq(>4q&>Iq(>Wq%>4q%>Iq&>Wq%>4q%>Wq(>4q&>Iq(>Wq(>4q&>Iq(>Wq(>4q&>Iq(>Wq%>4q%>Iq&>Wq%>4q!AaB%G0H/I@]:ZUY:^~_qJXKdLMPTQ0R[SaT<U3t2q2j2p2y2r2n2q*o!AlB/CsDuEGG3H1IaN+O$JWKbLI_sPLQ:R[S[TCUBVgWIX4p.<$$p,o'<#t.n%<#s,n&<$r.t&s,o'<#o,p'<#p,<$!AXBqG*HCIJZVJ/KWL2MZ_LPDQ5R[SbT-UbVpW/XX&@#>Pj*q%>7q'>Pq*q%>7q'>Pq*q%>7q'>Pq%>7q'>Pq$>7q#q'>Pq*q%>7q'>Pq*q%>7q'>Pq*q%>7q'>Pq%>7q'>Pq$>7q#q!AUBzG$H9I`J+KQL/_<PrQ4RQSxT8US@#><?eq$>.q$><q$>.q$><q$>.q$><q$>.q#><q#q$>.q$><q$>.q$><q$>.q$><q$>.q#><q#q$>.q$><q$>.q$><q$>.q$><q$>.q#><q#q$>.q$><q$>.q$><q$>.q$><q$>.q#><q#q$>.q$><q$>.q$><q$>.q$><q$>.q#><q#q$>.q$><q$>.q$><q$>.q$><q$>.q#><q#q$>.q$><q$>.q$><q$>.q$><q$>.q#><q#q$>.q$><q$>.q$><q$>.q$><q$>.q#><q!A]B1CqD.EKG3H7IVN+O%JLK^LH_uPSQ;RZSbTCU>*t&t&s(o&n%<#$$y(p&o&p(t&k%<#$p(<$$v%s%r(s&o%<#$$o&p&o&o$p(o&n%<#", true],
+        // ── Trap, DnB & Dub (+ Experimental) ──
+        ["Trap: 808 Midnight", "music", "140 BPM Dark Trap in C Minor: gliding overdriven 808 sub, half-time clap, rolling hi-hat bursts, haunted Karplus-Strong harp arp, brooding PWM pad & brass hits", "V%$H$`Bapb0AUB$GeH?Z]M_^~_#J2KeLKP<Q,R_?+q'<#q%<#}$l%<#j'<#t%<#p'<#w'<#q%<#}$d%<#q'<#o%<#s'<#j'<#q%<#}$o%<#o'<#q%<#p'<#o'<#q%<#t'<#p'<#u&m'<!AVB(GqH<J+KTL2Mi^~_#P:Q(Rb@#>Z?+q(>Lq&q(>Zq(>Lq*>5q$>Zq(>Lq&q(>Zq(>Lq*>5q$>Zq(>Lq&q(>Zq(>Lq*>5q$>Zq(>Lq&q(>Zq(>Lq*>5q!AZBgG1H;ZVJ+KVL2M]_IPCQ:R[SaT.UXVpW0X[IT*@#>aj%>7q/>aq%>7q/>aq%>7q/>aq(>7q#q+>aq%>7q/>aq%>7q/>aq%>7q/>aq(>7q#q!AqBzG'H3J#KLL/_7PtQ:RPSyT=UVIC@#>=?eq$q$q$q#q#q$q$q$>/q#q#>=q$q$q#q#q$q$q$q$q$q$q$q$q#q#q$q$q$>/q#q#>=q$q$q#q#q$q$q$q$q$q$q$q$q$q$q$q#q#q$q$q$>/q#q#>=q$q$q#q#q$q$q$q$q$q$q$q$q#q#q$q$q$>/q#q#>=m$q$q$q$q$q#q#q$q$q$q$q$q!AVBsCwDyEBG_H8J/KRL4_jPYQ3RPShT=U?I]@#>Kt$t$u$u$r$l$m$u$j$t$u$u$r$l$m$u$f$u$t$u$r$l$n$l$r$u$t$u$r$l$n$l$v$t$u$t$s$l$m$p$o$t$u$t$s$l$m$p$h$t$u$t$i$u$t$v$c$t$u$t$i$u$t$v!A<B%G1H.]:N%JaKhLK^~_uP[Q3RbShT=U:I@h;*m2p2v2m2n2s!AiB'CBDmE<G:H2[c^~_cJKKcL>PYQ7RbSfTBU?IV?7q&<$;$m&<$;$u&<$;$j&<$,s&<$", true],
+        ["Trap: Phonk Drift 808", "music", "136 BPM Memphis Phonk Trap in F# Minor: clipped 808 bass, bitcrushed snare rolls, hypnotic 2-Op FM 808 cowbell riff & dark lo-fi vowel choir pad", "V#$H$`:ajb.AXB%GWH=ZeMa^~_#J/KdLIP>Q0Rb?1q'<#q%<#t'<#s'<#t&p'<#j'<#q%<#t'<#s'<#t&p'<#j'<#q%<#t'<#s'<#t&p'<#j'<#q%<#t'<#s'<#t&p'<!AVB(GqH<J+KTL2Mi^~_#P:Q(Rb@#>[?1q(>Lq&q(>[q(>Lq&q(>[q(>Lq&q(>[q(>Lq&q(>[q(>Lq&q(>[q(>Lq&q(>[q(>Lq&q(>[q(>Lq&q!AZBgG1H;ZFJ+KTL2M]_BPCQ:R[SaT.UXVpW0X[IL*@#>ai(>7q,>aq(>7q,>aq(>7q,>aq&>Pq#q#q#q+>aq(>7q,>aq(>7q,>aq(>7q,>aq&>Pq#q#q#q!AqBzG'H2J#KKL/_1PtQ:RPSyT=UVI^@#><?eq#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#>.q#><q#q#q#>.q#><q#>.q#><q#>.q#><q#>.q!ASB%]XFCG3H:IWZZJ+KWL4_IPRQKReSXTMU_@#>Nz##t##u##o#o#n##t##v##p##j##t##u##o#o#n##t##v##p##j##t##u##t#o#p##o#o#p##v##j##t##u##o#o#n##t##v##p##j##t##u##o#o#n##t##v##p##j##t##u##o#o#n##t##v##p##j##t##u##t#o#p##o#o#p##v##j##t##u##o#o#n##t##v##p#!A7B*G(H/N,O%J^KfLF_qPRQLRgSXTQUVVhWXX7ZHI@n2PIQOUPVgt2PRQLUVVhs2PVS[X<g2PRSXX7v2PIQOUPVgt2PRQLUVVhj2PVS[X<p", true],
+        ["DnB: Liquid Roller", "music", "172 BPM Liquid Drum & Bass in A Minor: warm rolling Reese sub-bass, classic 2-step breakbeat with ghost snare shuffle, lush PWM pads & dreamy waveguide flute lead", "V;$H$`Caqb1A^B$GIH:]1ZW[FN$^~_'JCK_LKPAQ2RcSOT<U4?0q2s2s2l2o2s2r2s!AVB(GqH<J+KSL2Mi^~_#P:Q(Rb@#>Z?4q,>Lq(>Zq,>Lq(>Zq,>Lq(>Zq,>Lq(>Zq,>Lq(>Zq,>Lq(>Zq,>Lq(>Zq,>Lq!AZBgG1H;ZUJ+KSL2M]_CPCQ:R[SaT.UXVpW0X[IS&@#>al%>7q$q%>aq%>7q'>aq%>7q$q%>aq%>7q'>aq%>7q$q%>aq%>7q'>aq%>7q$q%>aq$>7q#q'>aq%>7q$q%>aq%>7q'>aq%>7q$q%>aq%>7q'>aq%>7q$q%>aq%>7q'>aq%>7q$q%>aq$>7q#q!AqBzG'H1J#KKL/_7PtQ:RPSyT=UVIB@#>;?gq#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q#>;q#>.q!A<B%G1H/]:N%J^KfLK^~_uP[Q3RbShT=U:I>q2s2r2p2o2s2o2s!A]B'G:H-]@J`KgLK^~_wPYQ3R[SfTBU:Icx2o2s2t2o2s2n2o!AVB7CnDtE@H6N,O%JLKXL@_qPYQ7RPSfTBU:IW?`q,m(s,n(r,<$&l(s(s&r,n(s,m(s,<$&o*n'<#", true],
+        ["Dub: King Tubby One-Drop", "music", "76 BPM Kingston Roots Dub in G Minor: deep rub-a-dub sub-bass, beat-3 one-drop kick, spring-echo rimshot, off-beat skank chords, dub clarinet & analog dub siren", "VV#H$`KaqbIAUGeH?^~_#J<K[LBP?Q.Rc?2q$<##q#<#t#<#u#<##o#<#o#<##n$<##q#<#t#<#u#<##o#<#o#<##s$<##q#<#l#<#v#<##o#<#n#<##x$<##q#<#l#<#t#<##o#<#p#<##o$<##q#<#t#<#u#<##o#<#o#<##n$<##q#<#t#<#u#<##o#<#o#<##s$<##q#<#l#<#v#<##o#<#n#<##x$<##q#<#l#<#t#<##o#<#p#<#!AVB(GqH<J+KWL2Me^~_#P:Q(Rb*@#>[?2q2q(>6q,>[q2q(>6q,>[q2q(>6q,>[q2q(>6q!AZBgG1H:ZVJ+KTL2M]_wPCQ:R[SaT.UXVpW0X[IF*@#>aj.>7q&>aq2q.>7q&>aq2q.>7q&>aq2q.>7q&>aq!AqBzG'H1J#KLL/_:PtQ:RPSyT=UVI`@#>:?eq$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q#>:q$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q#>:q$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q#>:q$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q#>:q$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q#>:q$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q#>:q$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q#>:q$>.q$>:q$>.q$>:q$>.q$>:q$>.q#q!AVBsCqDsEIG_H9J/KRL4_wPYQ3RPShT=U?I?$@#>Lo&t&n&t&u&m&u&m&s&t&n&t&p&u&m&u&f&t&n&t&u&m&u&m&s&t&n&t&k&v&l&v!A]B.CqD.EEG>H6N+O$JHKWL>_yPWQ=RVSfTFU?I_{(t&p%<#4t(o&n'<#2x(o&o%<#4p(o(p%<#!A7G@H0IeN3O=JCK`LK^~PbQ8RX?cq'<#;Dl'<#", true],
+        ["Dub: Deep Berlin Techno", "music", "122 BPM Basic-Channel Dub Techno in D Minor: hypnotic sub pulse, muffled 4/4 kick sidechaining automated sweeping minor chord stabs into stereo tape echo & vinyl hiss", "Vu#H$`NasbCARGuH<J:KZL@^~_#PAQ(RP?-q'<#q%<#l'<#v'<#o%<#n'<#v'<#q%<#l'<#v'<#o%<#n'<#v'<#q%<#l'<#v'<#o%<#n'<#v'<#q%<#l'<#v'<#o%<#n'<!ATB(GqH<J+KVL2Mc^~_#P:Q(Rb@#>Z?-q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q!A<B'G*H7IA]<Y9[n^~_|J:K_LCPKQ>ReS`TBU<$j#<#PM&PN$t#<#PO&PQ&PRn#<#$PS&PUo#<#$PV$s#<#PW&PY$t#<#PZ&P[&P^n#<#$P_&P`o#<#$$s#<#P_&P^$t#<#P[&PZ&PYn#<#$PW&PVo#<#$PU$s#<#PS&PR$t#<#PQ&PO&PNn#<#$PM&PKo#<#!A?B'G*H2Ib]:[m^~_|J:K_LCPPQ@RbSdTDU;$q#<#PQ&PS$t#<#PT&PU&PVu#<#$PX&PYh#<#$PZ$s#<#P[&P^$t#<#P_&P`&Pau#<#$Pc&Pdh#<#$$s#<#Pc&Pa$t#<#P`&P_&P^u#<#$P[&PZh#<#$PY$s#<#PX&PV$t#<#PU&PT&PSu#<#$PQ&PPh#<#!B|G#H2ZE[H^:_eJgKlPdQ.RSSsT3UHVzW7X:v!AqBzG'H2J#KNL/_IPtQ:RPSyT=UVI]$@#>=?eq&q&q%>/q#>=q&q&q&q%>/q#>=q&q&q&q%>/q#>=q&q&q&q%>/q#>=q&q&q&q%>/q#>=q&q&q&q%>/q#>=q&q&q&q%>/q#>=q&q&q&q%>/q#>=q", true],
+        ["DJ Scratch: Trip-Hop Vinyl", "music", "84 BPM Nocturnal Trip-Hop Turntablism in D Minor: smoky sub bass, echo rimshots, lo-fi PWM chords & expressive dragged vinyl tears, fricative \"fresh\" cuts & tape-echo chirps", "V8$H$`Eaqb9AZGPH;ZW^~_'J@KaLIP>Q2RcSLT:U3?-q6<&t*v6<&p*o6<&o*u6<&l(<!AVB(GqH<J+KXL2Me^~_#P:Q(Rb@#>Z?-q0>Lq(>5q.>Zq0>Lq(>5q.>Zq0>Lq(>5q.>Zq0>Lq(>5q!AZBgG1H:ZIJ+KWL2M]_aPCQ:R[SaT.UXVpW0X[IH*@#>aj2q(>7q,>aq2q(>7q,>aq2q(>7q,>aq2q(>7q!A5B0G*H=Z[[_J+K@LF_ePRQIRbSdTRUXVjWUX@IY.LN}$j$h$<##LG&n#?Tq#<#?Eq#<&&BwPhQBRJSnTFUEVsWLX:}$B.PRQIRbSdTRUXVjWUX@x#<#&?Eq#}#e#<#&LN?Tq$j$i$<##LG&*q#<#v#<#t#<#z#<#&c#|#f#<#*LN?Xq$l$j$<##LG*LRx%c%<#+LF!A<B%G1H/]:N%JaKiLK^~_sP[Q3RbShT=U:I?ZJm;*n;*y;*h!B|G#H/Z?^3_IPeQ0ROSsT5UDv", true],
+        ["Steelpan: Island Groove", "music", "108 BPM Native Single-Channel Coupled-Modal Steelpan (wgFb < 0): 4-voice round-robin 1x -> 2x -> 4x velocity-sensitive nonlinear plate bloom + 20ms oil-drum barrel ping & bass oil drum", "Vl#d#`:a^B0D*E7ZQG%H9J+KWL+_CPAQIRbSKTGUjVUWEX|IE@#>Jx/t,s(>@o'>Il+>Jt+>Mx'>>q&>Gq!B0D*E7ZQG%H9J+KWL+_CPAQIRbSKTGUjVUWEX|I[%@#>L{/>Ko,>9s&>Gq(>Hi,>It*>:{&>Eq!B0D*E7ZQG%H9J+KWL+_CPAQIRbSKTGUjVUWEX|IL(@#>M?[q.>Ln+>9o&>Fq)>Jl,s)>:y&>Cq!B0D*E7ZQG%H9J+KWL+_CPAQIRbSKTGUjVUWEX|IT,@#>K},>Nt*>@l&>Ko*>Ls,q(>@v&>Jq!B3DmE>G$H1J#KOL#_<PNQ0RQSYT5UCV`W2X6@#>Fx%>Gt%>Iv&>Gn%>Fo%>Go$>Hu$>Jt%>Fn%>6o#>7q#>=q#q#>Cq#>Bq#>Go$>En$>Dn$>Ft$>Hv%>Fo%>En$>Fs$>Gt$>Iv$>8q#q#>=q#><q#>Aq#>@q#>Fq#>Dq!AQB3DvEKG&H1J+KXL+_7PAQGReSKTDUPVQW>X6IL@#>K?7q,>Iq.>G},>Kl,>Iq.>Gq!AQB3DvEKG&H1J+KXL+_7PAQGReSKTDUPVQW>X6IU(@#>Gc,>Ko,>Iq.>Gn,>Ko,>Iq", true],
+        ["Marimba: Steve Reich Pulse", "music", "124 BPM Warm Rosewood Marimba in F Major: 4-voice round-robin 1x/4x/10x modal bars playing interlocking minimalist 16ths over a 2-voice bass marimba foundation", "Vw#d#`9aWARB0DsEUG%H.J+KUL+_BPAQIReSUT>UBVcW5X-IB@#>Ly&x&j&x&j&z&j&x&j&x&g&{&h&|&h&v!ARB0DsEUG%H.J+KUL+_BPAQIReSUT>UBVcW5X-I_#@#>=}&q&t&n&r&q&q&s&o&q&n&v&n&v&l&q!ARB0DsEUG%H.J+KUL+_BPAQIReSUT>UBVcW5X-IK$@#>C?[q&l&s&o&x&l&v&m&u&l&t&o&s&q&q&l!ARB0DsEUG%H.J+KUL+_BPAQIReSUT>UBVcW5X-IU%@#>=?^q&l&v&l&y&j&x&i&x&h&z&h&{&i&v&l!ARB0DtEUG%H1J+KUL+_7PAQIReSUT>UBVcW5X-II@#>L?<q*q*v*q*n*j*v,q!ARB0DtEUG%H1J+KUL+_7PAQIReSUT>UBVcW5X-IW&@#>Lh*n*m*z*q*j,v", true],
+        ["Xylophone: Skeleton Rag", "music", "136 BPM Crisp Concert Xylophone in D Minor: 4-voice round-robin 1x/3x/6x bright modal bars playing playful chromatic ragtime runs with a wooden pulse accompaniment", "V#$d#`7aTB3DpEIG%H8J#KRL+_>PAQHR_SQTCUKV[W;X4IE@#>L?^q)>Et)>Iu'>Gm)>Km*>Jz&>Ik(>Kt*>Jn*>No!B3DpEIG%H8J#KRL+_>PAQHR_SQTCUKV[W;X4I[$@#>H?aq(>Kp*>Lv&>Jj*>Mq)>Hx&>Gj)>Ly*>Ih!B3DpEIG%H8J#KRL+_>PAQHR_SQTCUKV[W;X4IL&@#>L?eq(>Go)>Fr'>Hf,>M?jq&>Jj&>Lk*y*j!B3DpEIG%H8J#KRL+_>PAQHR_SQTCUKV[W;X4IU(@#>F?cq(>Lt(>Kp(>If+>H?hq&>Gj'>Ip*>Hr*i!B3DmEIG%H2J#KRL+_>PAQDR[SQT<U?V[W3X.@#>Fv&><x&>Fj&><x&>Fj&><x&>Fj&><x&>Fj&><x&>Fj&><x&>Fj&><x&>Fj&><x", true],
+        ["Timpani: Concert Hall", "music", "100 BPM Orchestral Concert Timpani in G Minor: warm resonant bass core with 1.5x & 1.98x drumhead overtones, ~2st fast impact pitch drop, 2.5s decay, resonant LP-snapped felt mallet noise burst & dark concert hall reverb", "Vg#d#`KasASB3DzER[RG&H)J+KXL/_NPAQJRjSGTDUIVKW?X;IB@#>Mc.>Iv.>-j&>?q&>Ns.>Jv)>5s&>Bq!ASB3DzER[RG&H)J+KXL/_NPAQJRjSGTDUIVKW?X;I_&@#>Ij.>Lm+>0l&>@q)>Cv.>,u&>;q&>Jq!ASB3DzER[RG&H)J+KXL/_NPAQJRjSGTDUIVKW?X;IJ(@#>Lc/>7q)>6o&>Iq*>Hx->.s&><q&>Iq!ASB3DzER[RG&H)J+KXL/_NPAQJRjSGTDUIVKW?X;IV*@#>Nj0>Kh'>8q&>Hq+>Mz,>4q&>Cq&>Pj!ATBpZR[g^~MRG%H:J+KML+_CP@Q5ReIF@#>Lc(>Iq(>Fv)>1l'>(o$>/q$>:q$>Eq$>Ms(>Dv(>Gq'>)s$>.q$>5q$>=q$>Fq!ATBpZR[g^~MRG%H:J+KML+_CP@Q5ReIZ&@#>Fj&>Mq*>Im(>Hl%>*q$>1q$>:q$>Eq'>>v&>Lu*>'q$>-q$>5q$>>q$>Hq$>Pj", true],
+        ["Tabla: Teentaal Groove", "music", "112 BPM Indian Tabla Percussion in D: 3-voice crisp Dayan (1x/1.59x/2.14x syahi-loaded modal membrane) + 2-voice pitched Bayan bass kettle over a soft tanpura drone", "Vo#d#`9aWB7DsEBG&H3J#KUL+_>PAQGReSHTDUOVLW>X;IZ@#>Lv(>Kq'>@l'>Lv&>Jq'>Ao%>Ls(>Dq(>Go(>Dn&>Hv&>Js&>Cj!B7DsEBG&H3J#KUL+_>PAQGReSHTDUOVLW>X;IV$@#>Cv(>Fo&>Ks(>Bl&>Ft&>Bn&>Dq(>Ix(>Ej(>Kv%>Co'>Hs%>Gq!B7DsEBG&H3J#KUL+_>PAQGReSHTDUOVLW>X;I^&@#>Hq(>Bv&>El'>Dv'>Cq%>Fq'>Lq(>Kq(>Lq'>Bl%>Lv'>Do%>Ns!ARB7DuENG&H/J#KUL+_>PAQIRjSGTBUHVLW<X4IEMS@#>Lc(>Jq(>Kq*>Es(>Bj(>Lv(>Jq(>Kq*>Es(>Bj!ARB7DuENG&H/J#KUL+_>PAQIRjSGTBUHVLW<X4IIMS&@#>Ee(>Bj(>Lv(>Jq(>Kq*>Es(>Bj(>Lv(>Jq(>Kq!AVBsCyDzEBG_H.J/KRL4_UPYQ3RPShT=U?@#>@?9q*><x*>@j*><x*>@j*><x*>@j*><x", true],
+        ["Sitar: Raga Bhairav", "music", "96 BPM High-Register Concert Sitar in D Bhairav (D4-Eb5): balanced mizrab wire pluck + singing jawari sustain (880/2500/4900 Hz) & smooth meend glides with 3 chikari strings, tanpura & tabla", "V](](`BagAYB^CxD~E&ZU[UG/HHJ#KALH_PPXQHRnShTMUmVrWGXVIL@6>2v#<1?R2?U;:t#<1?Y2?X;*@4>1n#<1?R;*@6>3p#<9?R2?Q;B|#<1?^2?_;*@5>2l#<1?X;*@3>0n#<;9@6>3n#<1?Q!AYB^CxD~E&ZU[UG/HHJ#KALH_PPXQHRnShTMUmVrWGXVIU;:@4>1{#<1?U;J@2>0r#<;9@1>/m#<;Y@5>2w#<1?Y;J@4>1u#<;9j#<;)@5>2m#<1?U!ASBgCzD~E%ZRG.H5J+KUL+_WP]QFRgSjTLUmVtWFXVIA:@#>:v;J>;q;J>:q;J>=q;J>;q;J><q;J>;q;B>>q!ASBgCzD~E%ZRG.H3J+KUL+_WP]QFRgSjTLUmVtWFXVI`;&@#>:?^q;&>7q;.>;q8>5q;4>:q;&>7q;.>=q8>5q;4>;q;&>8q;.><q8>6q;4>;q;&>:q;&>>q8>7q!ASBgCzD~E%ZRG.H3J+KUL+_WP]QFRgSjTLUmVtWFXVIW;$@#>7};J>8q8>9q;4>7q;J>9q8q;4>8q;Jq8>:q;4>8q;*>6q:>:q8q!AVBsCyD~E<G_H-J/KRL4_YPYQ3RPShT=U?IH@#><?9q;J>9x;J><j;J>9x;J><j;J>9x;J><j;J>9x!B7DsEBG&H-J#KUL+_>PAQGReSHTDUOVLW>X;I]@#>Gv;*>;l2>?t2>Ds;*><l2>Av2>Gq;*>;l2>?t2>Ds;*><l2>Av2>Gq;*>;l2>?t2>Ds;*><l2>Av2>Gq;*>;l2>?t2>Ds;*><l2>Av!ARB7DuENG&H,J#KUL+_>PAQIRjSGTBUHVLW<X4IDMS@#>Ic;:>Bl;*>Gv;:>Iq;:>Bl;*>Gv;:>Iq;:>Bl;*>Gv;:>Iq;:>Bl;*>Gv", true],
+        // ── Speak & Spell ──
+        ["Speak & Spell: Circuit-Bent", "speech", "Hardware-hacked Speak & Spell: polite \"HELLO\" suddenly bends into bitcrushed glitches, stuttering pitch-drops & FM scramble", "Vh%5%`:ajb1AWG~H#J4KML<;N@qx,@u?@q.@z?bq*<:@uk2@q?2q;$<!A0B'G%HJZH_LN+O$J>KLLFPVQLRjS[TQUXVhWXX<.PTQ=RJSbTBUMViWFBx@ej%PQQLRgSdTUUXVhWXB'@qs'PKRbS[TQUKViX:@lq%PORjSWUXVgX7@qr+PKRbS[UKViX:Z@@lq$PORjSWUXVgX7@qq%PKRbS[UKViX:Z:@lp$PORjSWUXVgX7@qt%PKRbS[UKViX:Z4@ll$PQRgSdTUUXVhX<@qz$PGQORjSgTXVkW[X?Z.c$PVQLS[TQVhWXX<?Sq$PpQBRHSuTFUVVyWIXBB{@j?Cq$PQQLRgSdTUUXVhWXX<B'@qy$PIQORjSXTQUSVgX7?9q$PVQLS[UXVhX<Z+?Tq%<+PQRgSdTUYeZ7N]O4l&PGQORjSgTXVkW[X?Yn?=q&PVQLS[TQVhWXX<Yh?Xq&PfQ=RSSmTBUSVrWFXBBzYa@j?Gq&POQLRjSWTQUXVgWXX7B'YqZ1@qo'PQRgSdTUVhX<YY?Vq%PGQORjSgTXVkW[X?Yl?6q%<'PPQLReS_TSUVVcWXXJB(ZF@p?Eq)PNRbUSVbWZXM@lo%PRRjSXTQUXVhWXX7B'@qp)PNRbS_TSUSVbWZXMB(@lo'<$PTQ=RJSbTBUMViWFX<BxY[LO@ew&ZDPQQLRgSdTUUXVhWXB'@qn&ZBq&Z?o&Z=PKRbS[TQUKViX:@l?zq&Z;?>q&Z8PORjSWUXVgX7Ya@q?^q&Z6?;q&Z4o&Z2p&Z/PIQOSXUSYP?Gq&Z-?5q&Z+o&Z(p$<!A1GUH2J+KKL2^~_BPnQ(REZEI@?`q$<#t$<#v%<#:w#<#?[q#<#?qq#<#;(Z3Mc>L?Nq&Z0Mgk&<", true],
+        ["Speak & Spell: \"A-E-I-O-U\" Pop", "speech", "116 BPM Kraftwerk-inspired Speak & Spell electro-pop: harmonized robotic vowel choir singing \"A-E-I-O-U / WE ARE MACHINES\"", "Vq#d#`Banb1AeB%G5H5J6KUL>[e^~_(PHQ=RgSYTBU:ZV?4q#}#e#}#e#}#e#}#?0q#}#e#}#e#}#e#}#l#}#e#}#e#}#e#}#?2q#}#e#}#?/q#}#h#}#<!AVB(GqH<J+KUL2Mi^~_#P:Q(Rb@#>a?4q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q!AZBgG1H4ZBJ+KQL2M]_BPCQ:R[SaT.UXVpW0X[I[&@#>al*q*q*q*q*q*q*q!A2GUH-J+KOL2^~_UPnQ(REI<}$t$u$v$e$t$u$v$?Tq$u$t$v$e$u$t$v$l$u$t$v$e$u$t$v$?Vq$u$t$s$h$u$t$s!A1B'G%H8ZI_LN+O$J>KLLFPQQLRgSdTUUXVhWXX<IL@qq&PGQORjSgTXVkW[X?q$<$t(<$PVQLS[TQVhWXX<n%PGQOSgTXVkW[X?t%<$POQLSWTQVgWXX7j&PIQOSXUSu&RbSTUPVfX4@lt$PGRjSgTXUXVkW[X?@qq&<$PVQLS[TQVhWXX<u&PNRbS_TSUSVbWZXMB(@lo$<$PGQOS[TUU7VfWXX.B&@hq$PQQIRgS^TOUSVhX7B'@pq%PfQ=RSSmTBVrWFXBBz@jn$PGQORjSgTXUXVkW[X?B'@qq'RbSaTUU:VhWXX1B&@hq$PHQLRSSqTFUMVwWIXBBU@jq!A4B'G%H.ZI_WN+O$J>KLPQQLRgSdTUUXVhWXX<Ic@ql&PGQORjSgTXVkW[X?q$<$v(<$PVQLS[TQVhWXX<m%PGQOSgTXVkW[X?u%<$POQLSWTQVgWXX7h&PIQOSXUSv&RbSTUPVfX4@ls$PGRjSgTXUXVkW[X?@qq&<$PVQLS[TQVhWXX<v&PNRbS_TSUSVbWZXMB(@lp$<$PGQOS[TUU7VfWXX.B&@hq$PQQIRgS^TOUSVhX7B'@pq%PfQ=RSSmTBVrWFXBBz@jm$PGQORjSgTXUXVkW[X?B'@qq'RbSaTUU:VhWXX1B&@hq$PHQLRSSqTFUMVwWIXBBU@jq", true],
+        ["Speak & Spell: Binary Lullaby", "speech", "92 BPM Retro Synth Ballad in A Minor: warm drifting PWM pads, soft pulse arpeggio & tender harmonized Speak & Spell choir singing \"ZERO ONE / DREAM ON / SLEEP NOW / GOOD NIGHT\"", "Va#H$`Kasb5AAB$G:H5^~_*JCK_LIPCQ0RbSQT8U4?4q0<$m0<$x0<$l0<$s0<$m0<$z0<$g0<!AVB(GqH8J+KXL2Mc^~_#P:Q(Rb@#>U?4q*>4q&>Hq&>Uq*>4q&>Hq&>Uq*>4q&>Hq&>Uq*>4q&>Hq&>Uq*>4q&>Hq&>Uq*>4q&>Hq&>Uq*>4q&>Hq&>Uq*>4q&>Hq!AZBgG1H<ZTJ+KXL2M]_UPCQ:R[SaT.UXVpW0X[IG&@#>4h*>Iq*>4q*>Iq*>4q*>Iq*>4q*>Iq*>4q*>Iq*>4q*>Iq*>4q*>Iq*>4q*>Iq!A<B%G1H0]:N$O$JcKjLK^~_wPWQ0R[SdT<U5I>t2n2o2u2r2n2m2t!A2BWG%H:ZKN+O$JFKWLI_jPGQIRHSqTFUHVwWIX<IN@ql$QORgSgTXUSVkW[B'q&PNQLRbS_TQUQVcWUXFB(o$PRRgSXUVVhWXX7B'o&PIQOUPVgq$<$ReSTUSVfX4z$PQQIRbS^TOUPVhX7o(PGQOSaTUU8X1o&<&PEQFRVSbTOUBViWQX7B7s#PNQLRbS_TQUQVcWUXFB(q$PGQORgSgTXUSVkW[X<B'n(PFQLRbS[TUU5VfWXX/q%<&PVRgTQUVVhX<o)PGQORbSaTUU8X1q&<'PrQFRBSwTIUHVzWLX7Bzs$PKQLRbS[TQUKViWXX:B'q$PGQORgSgTXUSVkW[X<v(PVQ=RBSdTBU?VmWFX7Bwq#<'PGQORbSaTUU8VhWXX1B'q$PVQLRgS[TQUVX<o'PIQOSXUPVgX7o&<'PEQFRVS^TLUBVfWQX4B3q#PIQORgSXTQUPVgWXX7B'q(PEQFRVSbTOUBViWQB7q$<)PGQORbSaTUU8VhWXX1B'p$PVQLRgS[TQUVX<q'PGQOSgTXUSVkW[u&PfQBRBSpTFUJVxWIBzq#<!A5B'G%H1ZLN+O$JIKZLJ_uPVQLRgS[TQUVVhWXX<Id2PIQOReSTUSVfX4@qt$PQQIRbS^TOUPVhX7q(PGQOSaTUU8X1n&<6PVQLRgS[TQUVX<o)PGQORbSaTUU8X1q&<7v$PVQLRgS[TQUVX<q'PIQOSXUPVgX7n&<7PGRbSaTUU8VhX1s$PVQLRgS[TQUVX<q'PGQOSgTXUSVkW[q&PfQBRBSpTFUJVxWIBzq#<!A/G:H-I_J2K[L:^~_qP`Q,RS}#<#t#<#u#<#m#<#n#<#t#<#u#<#m#<#j#<#u#<#t#<#n#<#m#<#u#<#t#<#n#<#o#<#v#<#u#<#m#<#l#<#v#<#u#<#m#<#l#<#u#<#t#<#n#<#m#<#u#<#t#<#n#<#o#<#t#<#u#<#m#<#n#<#t#<#u#<#m#<#j#<#u#<#t#<#n#<#m#<#u#<#t#<#n#<#j#<#t#<#u#<#m#<#n#<#t#<#u#<#m#<#p#<#u#<#t#<#n#<#m#<#u#<#t#<#n#<", true],
+        // ── Speech by Exciter / Oscillator ──
+        ["Speech: Whispering Phantom (Noise)", "speech", "Pure filtered-noise exciter (no oscillator) shaped by 3-band formants into creepy ASMR whispers (\"CAN YOU HEAR ME... IN THE DARK... COME CLOSER...\") over a faint sub drone", "V,$}$`Uaub9ATB%GLH2^~_:JrKvLgP:Q0RX?+q;er;7p!B|G$HFIFZTJKKZLL_sPVQLRgS[TQUVVhWXX<,PaQ;RQSjT?UQVrWBX>@qt$PTQERqScTLUcVhWQXCq'PGQGSaTNU>X4q%<$PHRuSgTOU`VkWSXCq$PIRxSXTJU[VgWQX<q'<$PTQ6RTSbT;UXViW?XCq%PGQGRxSgTQU`VkWTq(PNQERqS_TJU^VcWNXOq&<$PFS[TNU:VfWQX2q%PGQGRxSgTQU`VkWTXCq)<4PMQERuSeTNViWQXAq&PGQGRqSaU>VhX4q%<$PEQ?RcSbTGUJViWJX<q$PQQBRqS^U[VhWQq&<$PEQ?RcSbUJViWJq$PVQERxS[TJUcVhWQXCq)PNRqS_U^VcWNXOq&PaQ;RQSjT?UQVrWBX>q$<4q$PQQBRqS^TGU[VhWQX<q'PFQES[TNU:VfX2q%<%PaQ;RQSjT?UQVrWBX>q$PKQERqS[TJUVViWQX?q%PRRxSXUcVhX<q(PIQGU[Vgq&PrQ?RJSwTBUQVzWEq&PQQBRqS^TGU[VhWQq'PNQES_TJU^VcWNXOq'<!B}G#H:InZSJRK`LO_|PVQLRgS[TQUVVhWXX<2PTQ5RTSbT:UXViW=XC@qt%PGQFRxSgTPU`VkWSq(PNQDRqS_TIU^VcWLXOq&PFS[TLU:VfWPX2q%PGQFRxSgTPU`VkWSXCq)<;3PEQ=RcSbTFUJViWIX<q$PVQDRxS[TIUcVhWPXCq)PNRqS_U^VcWLXOq&PaQ:RQSjT=UQVrWAX>q$<;-q$PKQDRqS[TIUVViWPX?q%PRRxSXUcVhX<q(PrQ=RJSwTAUQVzWDq&PQQARqS^TFU[VhWPq'PNQDS_TIU^VcWLXOq'<", true],
+        ["Speech: Talkbox Vocoder (Reese)", "speech", "106 BPM Electro-Funk using a detuned unison Reese sawtooth exciter + overdrive through vocal formants (\"FEEL THE SOUND / MOVE YOUR BODY / ALL NIGHT LONG\")", "Vk#H$`<ajb0AdB%G5H3J6KUL>[e^~_'PFQ<RbSVT@U7ZX?2q#<#q#<#t#<#s#<#s#<#o#o#n#<#o#<#s#<#q#<#t#<#s#<#s#<#o#o#n#<#o#<#o#<#q#<#u#<#t#<#l#<#q#<#u#<#t#<#l#<#q#<#t#<#s#<#s#<#o#o#n#<#o#<#s#<#q#<#t#<#s#<#s#<#o#o#n#<#o#<#s#<#q#<#t#<#s#<#s#<#o#o#n#<#o#<#o#<#q#<#u#<#t#<#l#<#q#<#u#<#t#<#l#<#q#<#t#<#s#<#s#<#o#o#n#<#o#<!AVB(GqH;J+KVL2Mi^~_#P:Q(Rb@#>X?2q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q&q!AZBgG1H:ZUJ+KTL2M]_BPCQ:R[SaT.UXVpW0X[IW&@#>aj*q%>7q'>aq*q%>7q'>aq*q%>7q'>aq*q%>7q'>aq*q%>7q'>aq*q%>7q'>aq*q%>7q'>aq*q%>7q!A]B'G:H.]@J`KhLK^~_ePYQ3R[SfTBU:Y4I@r;*n2s2r;*n2s!AiBzG&H<IN]>Z[N,O%J@KO_RPaQ=R<SnTBUEVvWFX?@qo$PGQORgSgTXUSVkW[X<B'q'PKQLRbS[TQUKViWXX:q$<#PEQFRVSbTOUBWQX7B7t#PQQIRbS^UPVhWXB'q$<#PrQFRBSwTIUHVzWLBzs$PVQLRgS[TQUVVhWXX<B's(PIQOSXUPVgX7o&PGRbSaTUU8VhX1o%PEQFRVSbTOUBViWQX7B7q#<$PFQLRbS[TUU5VfWXX/B'q$PIQORgSXTQUPVgX7v'PHQIRHS`TBU<VpWFX<BNq$<#QOReSgTWUSVkWZB'p$PRQLRgSXTQUVVhWXX7q%PNRbS_UQVcWUXFB(o$<#PDQFRVSVTLU<VfWQX1B0q#PVQLRgS[TQUVVhWXX<B'q&PEQFRVSbTOUBViWQX7B7n#PGQORgSgTXUSVkW[X<B'o(<$PaQ=R<SnTBUEVvWFX?Bzq$PGQORgSgTXUSVkW[X<B'q'PKQLRbS[TQUKViWXX:q$<#PEQFRVSbTOUBWQX7B7t#PQQIRbS^UPVhWXB'q$<#PDQFRVSVTLU<VfWQX1B0u#PQQLRbSdTUUVVhWXX<B'q(PGQORgSgTXUSVkW[o&PrQFRBSwTIUHVzWLX7Bzq&<%PVQLRgS[TQUVVhWXX<B't'PKRbUKViX:q%<$PGQOSaTUU8VhX1p$PVQLRgS[TQUVX<t'PGQOSgTXUSVkW[q%PfQBRBSpTFUJVxWIBzq#<#PKQLRbS[TQUKViWXX:B'n$PVRgUVVhX<o'PGQORbSaTUU8X1l$<!AhB&G&H3Ic]:ZYN+O$JBKQ__PVQLRgS[TQUVVhWXX<0PrQFRBSwTIUHVzWLX7Bz@qo$PVQLRgS[TQUVVhWXX<B'q(PIQOSXUPVgX7q&PGRbSaTUU8VhX1q%PEQFRVSbTOUBViWQX7B7q#<6PDSVTLU<VfX1B0o#PVQLRgS[TQUVVhWXX<B'q&PEQFRVSbTOUBViWQX7B7q#PGQORgSgTXUSVkW[X<B'n(<2PDQFRVSVTLU<VfWQX1B0v#PQQLRbSdTUUVVhWXX<B'q(PGQORgSgTXUSVkW[q&PrQFRBSwTIUHVzWLX7Bzq&<%PVQLRgS[TQUVVhWXX<B't'PKRbUKViX:q%<$PGQOSaTUU8VhX1p$PVQLRgS[TQUVX<t'PGQOSgTXUSVkW[q%PfQBRBSpTFUJVxWIBzq#<#PKQLRbS[TQUKViWXX:B'n$PVRgUVVhX<o'PGQORbSaTUU8X1l$<!AqBzG'H2J#KNL/_3PtQ:RPSyT=UVI`$@#>>?eq&q&q&q#>/q%>>q&q&q&q#>/q%>>q&q&q&q#>/q%>>q&q&q&q#>/q%>>q&q&q&q#>/q%>>q&q&q&q#>/q%>>q&q&q&q#>/q%>>q&q&q&q#>/q", true],
+        ["Speech: Cyber-Oracle (Cross-FM)", "speech", "One-shot alien/Dalek transmission: silent 43 Hz Ch 0 modulator driving Cross-Ch FM on Ch 1 into vocal formants & wavefolder grit (\"RESISTANCE IS FUTILE... OBEY!\")", "VP(+%`Iaqb3AWG~H#J<KULK?0q;Ao;Ap;<<!A_B'G&HBYhZ_N>O&J@KRLF_ePVQLRgS[TQUVVhWXX<.PNRbS_UQVcWUXFB(@qj&PMReSeTUUSViWXX;B'q'PGQIRHSqTFUHVwWIX<BWq&PMQLReSeTUUSViWXX;B's(PrQFRBSwTIUHVzWLX7Bzq&PfQBSpTFUJVxWIX<o$PQQIRbS^TOUPVhWXX7B'q(PGQOSaTUU8X1q&PrQFRBSwTIUHVzWLX7Bzq&<(PMQLReSeTUUSViWXX;B'p'PGQIRHSqTFUHVwWIX<BWq&<(PaQ=R<SnTBUEVvWFX?Bzr&PHQOReSgTWUSVkWZX<B's%PIRgSXTQUPVgWXX7r*PfQBRBSpTFUJVxWIX<Bzp$PVQLRgS[TQUVVhWXB'q)PGQOSgTXUSVkW[o&PKQLRbS[TQUKViWXX:q'<4PRRgSXUVVhX7Zjo)PIQOUPVgq'PDQFRVSVTLU<VfWQX1B0o%PQQLRbSdTUUVVhWXX<B'Zmq-PGQORgSgTXUSVkW[p,<!AZG_H:Z[^~_GJCKlLMP=Q0Rb?-q,<$;zl8<(", false],
+        ["Speech: Talking Cello (Bowed)", "speech", "Physical-modeled bowed string waveguide feeding F1–F3 vocal formants so a cello haunts and sings (\"STAY WITH ME... DON'T GO... REMEMBER...\")", "V,$5%`Uawb7AmB0CsDuECG:H3N,O%JnKtLb_qPHQ8R[SWTAU<VdWHX/I@?7q;Zm;Fp!AlB/CqDuE<G'HKIUN+O%JTKaLN_uPVQLRgS[TQUVVhWXX<.PrQFRBSwTIUHVzWLX7Bz@qo%PfQBSpTFUJVxWIX<q$PQQLRbSdTUUVVhWXB/q*PGQORgSgTXUSVkW[r'<%PIReSTTQVfWXX4p%PMQLSeTUViX;o'PEQFRVSbTOUBWQX7B7q$<$PFQLRbS[TUU5VfWXX/B/o&PGQORgSgTXUSVkW[X<q-<4PEQFRVSbTOUBViWQX7B7s$PRQLRgSXTQUVVhWXB/q*PIQOUPVgo&PGRbSaTUU8VhX1q&PfQBRBSpTFUJVxWIX<Bzq$<&PEQFRVS^TLUBVfWQX4B/p$PRQLRgSXTQUVVhWXX7q+PIQOUPVgo)<4PNQLRbS_UQVcWUXFt&PMReSeTUUSViWXX;q'PFRbS[U5VfX/s&PQSdUVVhX<s+PFS[U5VfX/o&PDQFRVSVTLU<WQX1o$PQQIRbS^TOUPVhWXX7p*PNQLS_TQUQVcWUXFo*<!AmB0CsDuECG:H-N,O%JrKvLe_zPTQ:RSSdTDU7Ieo;Zm;Fp", true],
+        ["Speech: Wooden Automaton (Reed)", "speech", "One-shot antique talking machine: odd-harmonic negative-feedback clarinet waveguide exciter through formants with wooden clockwork ticks (\"OPEN THE DOOR... WHO IS THERE?\")", "VP(s$`Eapb1A]B0CqD.EBG'HLINN*O$JIKYLI_aPVQLRgS[TQUVVhWXX<2PRSXX7@ql)PIQOUPVgq&PVQ=RBSdTBU?VmWFBwo$PQQIRbS^TOUPVhWXB0q'PGQOSaTUU8X1q'<%PEQFRVSbTOUBViWQX7B7q$PQQIRbS^UPVhWXB0q&<%PEQFRVSbUBViWQB7o%PRQLRgSXTQUVVhWXB0q+PNRbS_UQVcWUXFp)<6PTQ=RJSbTBUMViWFX<Bxt&PIQORgSXTQUPVgWXX7B0q*<&PMQLReSeTUUSViX;s'PGQIRHSqTFUHVwWIX<BWq&<&PEQFRVSbTOUBViWQX7B7r$PQQLRbSdTUUVVhWXX<B0q+PNS_TQUQVcWUXFs+<!AVBeCnDkEaGBHCIaJ+KKL2_LPYQ=R[ShTBUB@#>L{1l1v1l1v1l1v1l1v1l", false],
+        ["Speech: Glass Android (2-Op FM)", "speech", "One-shot crystalline sci-fi greeting: harmonic 3x 2-Op FM oscillator exciter shaped by vocal formants over a shimmering halo pad (\"WELCOME HUMAN... DREAM WELL\")", "VP(x$`Nasb5ASB&G'HC]^FCN+O$JEK[LH_nPVQLRgS[TQUVVhWXX<.PIQOReSTUSVfX4B'@qo&PQQLRbSdTUUVVhX<s(PKS[TQUKViX:q&PaQBRHSjTFUHVrWIX8Byo$PQQIRbS^TOUPVhWXX7B'q'PFQLS[TUU5VfX/q'<(PTQ=RJSbTBUMViWFX<Bxs%PHQOReSgTWUSVkWZB's%PIRgSXTQUPVgWXX7q)PFQLRbS[TUU5VfX/o&PQQIS^TOUPVhX7q'PGQOSaTUU8X1q'<0PEQFRVSbTOUBViWQX7B7s$PNQLRbS_TQUQVcWUXFB(q&PGQORgSgTXUSVkW[X<B't,PFQLRbS[TUU5VfWXX/q(<(PIQOReSTTQUSX4o&PQQLRbSdTUUVVhX<p+PKS[TQUKViX:o+<!AV]7G<H.I>^~JfKpLW_zP[Q0RVSiT<U5v;Us;A<,!AU]9G<H,Ic^~JhKqLW_zP_Q2RSSkT=U4};Us;A<,", false]
+      ];
+      EXAMPLES.sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: 'base' }));
+
+      // Audio Engine (live single-engine streaming via createSynth from synth-micro.js)
+      let audioCtx = null, engine = null, analyser = null, activePlay = null;
+      let audioInitPromise = null, selectedCh = 0, muteMask = 0;
+      let isRecording = false, recStart = 0, recTuples = [], ws = null, logLines = [];
+      const chP = Array.from({ length: NUM_CH }, () => new Float32Array(DEFAULTS));
+      const chLv = new Float32Array(NUM_CH);
+
+      async function ensureAudio() {
+        if (engine && audioCtx) { await engine.ready(); return engine; }
+        if (audioInitPromise) return audioInitPromise;
+        audioInitPromise = (async () => {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.78;
+          analyser.connect(audioCtx.destination);
+          engine = createSynth({
+            ctx: audioCtx,
+            destination: analyser,
+            master: +elVol.value,
+            onMeter: lv => chLv.set(lv)
+          });
+          await engine.ready();
+          engine.cfg({ master: +elVol.value, muteMask });
+          updateBadge();
+          const b = document.getElementById('btnAudio');
+          b.textContent = 'Audio Running'; b.classList.add('active'); b.classList.remove('primary');
+          return engine;
+        })();
+        return audioInitPromise;
+      }
+
+      function updateBadge() {
+        const b = document.getElementById('engineBadge');
+        if (audioCtx && engine) { b.textContent = `${Math.round(audioCtx.sampleRate / 1000)}kHz Live`; b.classList.add('on'); }
+        else { b.textContent = 'Idle'; b.classList.remove('on'); }
+      }
+
+      function syncFxUI(rMix, rSize, dTime) {
+        if (rMix !== undefined) { elRev.value = rMix; document.getElementById('v_revMix').textContent = rMix > 0.005 ? (+rMix).toFixed(2) : 'OFF'; }
+        if (rSize !== undefined) { elRevSize.value = rSize; document.getElementById('v_revSize').textContent = (+rSize).toFixed(2); }
+        if (dTime !== undefined) { elDlyTime.value = dTime; document.getElementById('v_dlyTime').textContent = dTime > 0.02 ? (+dTime).toFixed(2) : 'HALL'; }
+      }
+
+      function applyTupleUI(ev, opts = {}) {
+        if (!Array.isArray(ev)) return;
+        const ch = ev[1] | 0;
+        if (ch >= 0 && ch < NUM_CH) {
+          const p = chP[ch];
+          for (let i = 3; i < ev.length; i += 2) {
+            const k = ev[i] | 0, v = +ev[i + 1];
+            if (k >= 0 && k < NP) p[k] = v;
+            else if (k === 32) syncFxUI(v);
+            else if (k === 33) syncFxUI(undefined, v);
+            else if (k === 34) syncFxUI(undefined, undefined, v);
+          }
+          if (!opts.silentUI) { updateChCard(ch); if (ch === selectedCh) syncInspector(); }
+        }
+        if (!opts.noLog) {
+          logLines.push(JSON.stringify(ev));
+          if (logLines.length > 80) logLines.shift();
+          const box = document.getElementById('streamLog');
+          if (!document.getElementById('tab-live').classList.contains('hidden')) { box.textContent = logLines.join('\n'); box.scrollTop = box.scrollHeight; }
+        }
+      }
+
+      function pushTuple(ev, opts = {}) {
+        if (!Array.isArray(ev)) return;
+        // When activePlay is active, engine.push() synchronously notifies activePlay.on -> applyTupleUI
+        if (engine) {
+          engine.push(ev);
+          if (!activePlay) applyTupleUI(ev, opts);
+        } else {
+          ensureAudio().then(e => e.push(ev));
+          applyTupleUI(ev, opts);
+        }
+        if (isRecording && !opts.fromPlayer) {
+          const copy = ev.slice(); copy[0] = +((performance.now() - recStart) / 1000).toFixed(2);
+          recTuples.push(copy);
+          document.getElementById('streamEditor').value = formatTuples(recTuples);
+          updateFmtButton();
+        }
+      }
+
+      // Public API
+      window.synth = {
+        start: ensureAudio,
+        createSynth,
+        get engine() { return engine; },
+        play: (seq) => { document.getElementById('streamEditor').value = typeof seq === 'string' ? seq : formatTuples(seq); updateFmtButton(); return startStream(-1); },
+        push: (ev) => { ensureAudio(); pushTuple(ev); },
+        createSong, PATCHES, VOWELS,
+        encode: encodeDeltaStream, decode: decodeDeltaStream, parse: parseSequence,
+        reset: () => panicAll()
+      };
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        new BroadcastChannel('physis-synth').onmessage = e => { if (Array.isArray(e.data)) pushTuple(e.data); };
+      }
+
+      // Live Stream Player (delegates decoding & timing to createSynth().playSequence())
+      let streamPlaying = false, streamLoop = true, streamStartMs = 0, streamDur = 0, streamEvents = 0, activeDemoIdx = -1;
+      const isPH6 = txt => { const s = (txt || '').trim(); return s.length > 0 && s[0] === 'V'; };
+      const b91 = (s, i, c = s.charCodeAt(i) - 35) => c - (c > 56);
+      const ph6Dur = s => (b91(s, 3) + b91(s, 4) * 91) / ((b91(s, 1) + b91(s, 2) * 91) / 10 || 100);
+      const formatTuples = arr => '[\n' + arr.map(t => '  ' + JSON.stringify(t)).join(',\n') + '\n]';
+      const textEncoder = new TextEncoder();
+      let statsReqId = 0;
+
+      async function compressSize(bytes, formats) {
+        if (typeof CompressionStream !== 'function') return null;
+        for (const fmt of formats) {
+          try {
+            const cs = new CompressionStream(fmt);
+            const buf = await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer();
+            return buf.byteLength;
+          } catch (_) { }
+        }
+        return null;
+      }
+
+      const fmtBytes = n => n.toLocaleString('en-US') + ' B';
+      const fmtPct = (part, total) => total > 0 ? ` (${(part / total * 100).toFixed(1)}%)` : '';
+
+      function updateStreamStats(val, ph6, cnt) {
+        const el = document.getElementById('streamStats');
+        const bytes = textEncoder.encode(val);
+        const rawLen = bytes.length;
+        const reqId = ++statsReqId;
+        const baseHtml = `<span class="stat">Format <b>${ph6 ? 'PH6' : 'Tuples'}</b></span>` +
+          `<span class="sep">•</span><span class="stat">Frames <b>${cnt.toLocaleString('en-US')}</b></span>` +
+          `<span class="sep">•</span><span class="stat">Raw <b>${fmtBytes(rawLen)}</b></span>`;
+
+        if (!rawLen) {
+          el.innerHTML = baseHtml;
+          return;
+        }
+        if (typeof CompressionStream !== 'function') {
+          el.innerHTML = baseHtml + `<span class="sep">•</span><span class="stat na" title="Browser does not support CompressionStream API">Compression API <b>n/a</b></span>`;
+          return;
+        }
+
+        el.innerHTML = baseHtml + `<span class="sep">•</span><span class="stat gz">Gzip <b>…</b></span><span class="sep">•</span><span class="stat br">Brotli <b>…</b></span>`;
+        Promise.all([
+          compressSize(bytes, ['gzip']),
+          compressSize(bytes, ['brotli', 'br'])
+        ]).then(([gz, br]) => {
+          if (reqId !== statsReqId) return;
+          const gzHtml = gz !== null
+            ? `<span class="stat gz" title="Gzip compressed via browser CompressionStream API">Gzip <b>${fmtBytes(gz)}</b>${fmtPct(gz, rawLen)}</span>`
+            : `<span class="stat na" title="Browser CompressionStream API does not support gzip">Gzip <b>n/a</b></span>`;
+          const brHtml = br !== null
+            ? `<span class="stat br" title="Brotli compressed via browser CompressionStream API">Brotli <b>${fmtBytes(br)}</b>${fmtPct(br, rawLen)}</span>`
+            : `<span class="stat na" title="Browser CompressionStream API does not support brotli">Brotli <b>n/a</b></span>`;
+          el.innerHTML = `${baseHtml}<span class="sep">•</span>${gzHtml}<span class="sep">•</span>${brHtml}`;
+        });
+      }
+
+      function updateFmtButton() {
+        const val = document.getElementById('streamEditor').value.trim(), ph6 = isPH6(val);
+        document.getElementById('btnToggleFmt').textContent = ph6 ? 'To Tuples' : 'To PH6';
+        let cnt = 0; try { cnt = parseSequence(val).length; } catch (_) { }
+        if (!streamPlaying) {
+          document.getElementById('streamClock').textContent = `${ph6 ? 'PH6' : 'Tuples'} ${fmtBytes(textEncoder.encode(val).length)} • ${cnt}f`;
+        }
+        updateStreamStats(val, ph6, cnt);
+      }
+
+      function resetLocalStateUI() {
+        for (let i = 0; i < NUM_CH; i++) { chP[i].set(DEFAULTS); chLv[i] = 0; updateChCard(i); }
+        syncFxUI(FX_DEFAULTS[0], FX_DEFAULTS[1], FX_DEFAULTS[2]);
+        syncInspector();
+      }
+
+      async function startStream(fromDemo = -1) {
+        await ensureAudio();
+        const raw = document.getElementById('streamEditor').value.trim();
+        if (!raw) return;
+        let ph6;
+        try { ph6 = isPH6(raw) ? raw : encodeDeltaStream(raw); }
+        catch (err) { alert('Parse error: ' + err.message); return; }
+        stopStream(false, false);
+        resetLocalStateUI();
+        resetSpectrogram();
+        streamLoop = document.getElementById('chkLoop').checked;
+        streamDur = Math.max(0.25, ph6Dur(ph6));
+        streamStartMs = performance.now(); streamEvents = 0; streamPlaying = true; activeDemoIdx = fromDemo;
+        updateDemoButtons();
+        const pb = document.getElementById('btnPlayStream'); pb.textContent = 'Restart Stream'; pb.classList.add('active');
+        activePlay = engine.playSequence(ph6, { loop: streamLoop, master: +elVol.value });
+        activePlay.on(ev => {
+          streamEvents++;
+          applyTupleUI(ev, { fromPlayer: true });
+        });
+        return activePlay;
+      }
+
+      function stopStream(silence = true, reset = false) {
+        streamPlaying = false; activeDemoIdx = -1;
+        if (activePlay) { activePlay.stop(); activePlay = null; }
+        const pb = document.getElementById('btnPlayStream'); pb.textContent = 'Play Stream'; pb.classList.remove('active');
+        updateDemoButtons();
+        if (reset) panicAll();
+        else if (silence) releaseAll();
+      }
+
+      function releaseAll() {
+        if (engine) engine.stop();
+        for (let i = 0; i < NUM_CH; i++) { chP[i][1] = 0; updateChCard(i); }
+        syncInspector();
+      }
+
+      function panicAll() {
+        if (engine) engine.reset();
+        resetLocalStateUI();
+      }
+
+      // UI Wiring
+      const elVol = document.getElementById('masterVol'), elRev = document.getElementById('masterRev'), elRevSize = document.getElementById('masterRevSize');
+      const elDlyTime = document.getElementById('masterDlyTime');
+      elVol.oninput = () => engine && engine.cfg({ master: +elVol.value });
+      elRev.oninput = async () => { await ensureAudio(); const v = +elRev.value; syncFxUI(v); pushTuple([0, 0, 0, 32, v], { silentUI: true }); };
+      elRevSize.oninput = async () => { await ensureAudio(); const v = +elRevSize.value; syncFxUI(undefined, v); pushTuple([0, 0, 0, 33, v], { silentUI: true }); };
+      elDlyTime.oninput = async () => { await ensureAudio(); const v = +elDlyTime.value; syncFxUI(undefined, undefined, v); pushTuple([0, 0, 0, 34, v], { silentUI: true }); };
+      document.getElementById('btnAudio').onclick = () => ensureAudio();
+      document.getElementById('btnPanic').onclick = () => stopStream(true, true);
+
+      const demoRow = document.getElementById('demoRow');
+      let demoFilter = 'all';
+      const demoBtns = EXAMPLES.map(([name, cat, desc, seq, loop], idx) => {
+        const b = document.createElement('button');
+        b.className = 'demo-btn'; b.title = desc; b.dataset.cat = cat;
+        b.innerHTML = `<span class="dleft"><span class="dico" style="color:var(--accent)">▶</span><span class="dname">${name}</span></span><span class="demo-tag ${cat}">${cat}</span>`;
+        b.onclick = () => {
+          if (streamPlaying && activeDemoIdx === idx) { stopStream(true); return; }
+          document.getElementById('chkLoop').checked = loop !== undefined ? !!loop : cat !== 'sfx';
+          document.getElementById('streamEditor').value = typeof seq === 'string' ? seq : formatTuples(seq);
+          updateFmtButton(); startStream(idx);
+        };
+        demoRow.appendChild(b); return b;
+      });
+      if (!EXAMPLES.length) {
+        demoRow.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12px;padding:4px 2px">No examples loaded. Use the Inspector / keyboard below, or edit JSON tuples in the Stream Console.</div>';
+      }
+      function updateDemoButtons() {
+        demoBtns.forEach((b, i) => {
+          const playing = streamPlaying && activeDemoIdx === i;
+          b.classList.toggle('playing', playing);
+          b.querySelector('.dico').textContent = playing ? '■' : '▶';
+          b.classList.toggle('hidden', demoFilter !== 'all' && b.dataset.cat !== demoFilter);
+        });
+      }
+      document.querySelectorAll('#demoFilter .tab').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('#demoFilter .tab').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active'); demoFilter = btn.dataset.cat; updateDemoButtons();
+        };
+      });
+
+      const chGrid = document.getElementById('channelsGrid'), chEls = [];
+      for (let i = 0; i < NUM_CH; i++) {
+        const card = document.createElement('div');
+        card.className = 'ch-card' + (i === 0 ? ' selected' : '');
+        card.innerHTML = `<div class="ch-top"><span class="ch-id">CH ${i}</span><button class="ch-mute">M</button></div>
+      <div class="ch-meta"><span class="ch-ex">fm 0.7</span><span class="ch-hz">220Hz</span></div>
+      <div class="meter-track"><div class="meter-fill"></div></div>`;
+        card.onclick = e => {
+          if (e.target.classList.contains('ch-mute')) return;
+          selectedCh = i; chEls.forEach((el, k) => el.card.classList.toggle('selected', k === i));
+          document.getElementById('inspChNum').textContent = i; syncInspector();
+        };
+        const mBtn = card.querySelector('.ch-mute');
+        mBtn.onclick = e => { e.stopPropagation(); muteMask ^= (1 << i); engine && engine.cfg({ muteMask }); updateChCard(i); };
+        chGrid.appendChild(card);
+        chEls.push({ card, mute: mBtn, ex: card.querySelector('.ch-ex'), hz: card.querySelector('.ch-hz'), meter: card.querySelector('.meter-fill') });
+      }
+      function updateChCard(i) {
+        const p = chP[i], el = chEls[i], muted = !!(muteMask & (1 << i));
+        el.ex.textContent = p[26] > 0.02 ? 'fm←' : p[26] < -0.02 ? 'sc←' : p[27] < -0.05 ? 'crush' : p[27] > 0.5 ? 'fold' : p[27] > 0.05 ? 'od' : p[4] < 0.001 && Math.abs(p[5]) > 0.01 ? (p[5] < 0 ? 'bloom' : 'modal') : p[29] > 0.5 ? 'bell' : p[29] > 0.03 ? 'unison' : p[3] > 0.7 ? 'noise' : p[4] > 0.4 ? (p[5] < 0 ? 'reed' : p[2] > 0.8 ? 'bow' : 'wg') : p[2] < -0.05 ? 'pwm' : p[2] < 0.25 ? 'sine' : 'fm ' + p[2].toFixed(1);
+        el.hz.textContent = Math.round(p[0]) + 'Hz';
+        el.card.classList.toggle('muted', muted); el.mute.classList.toggle('on', muted);
+      }
+
+      document.querySelectorAll('.tab[data-tab]').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab[data-tab]').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active');
+          const tgt = btn.dataset.tab;
+          document.getElementById('tab-script').classList.toggle('hidden', tgt !== 'script');
+          document.getElementById('tab-live').classList.toggle('hidden', tgt !== 'live');
+          if (tgt === 'live') { const box = document.getElementById('streamLog'); box.textContent = logLines.length ? logLines.join('\n') : 'Waiting for live tuples...'; box.scrollTop = box.scrollHeight; }
+        };
+      });
+
+      document.getElementById('btnPlayStream').onclick = () => startStream(-1);
+      document.getElementById('btnStopStream').onclick = () => stopStream(true);
+      document.getElementById('streamEditor').oninput = () => updateFmtButton();
+      document.getElementById('btnToggleFmt').onclick = () => {
+        const ed = document.getElementById('streamEditor'), val = ed.value.trim();
+        if (!val) return;
+        try {
+          ed.value = isPH6(val) ? formatTuples(decodeDeltaStream(val)) : encodeDeltaStream(val);
+          updateFmtButton();
+        } catch (err) { alert('Conversion error: ' + err.message); }
+      };
+      document.getElementById('btnPushRaw').onclick = async () => {
+        const txt = document.getElementById('rawFrameInput').value.trim();
+        if (!txt) return;
+        await ensureAudio();
+        try { pushTuple(JSON.parse(txt)); } catch (err) { alert('Invalid tuple: ' + err.message); }
+      };
+      document.getElementById('rawFrameInput').onkeydown = e => { if (e.key === 'Enter') document.getElementById('btnPushRaw').click(); };
+      document.getElementById('btnLoadFile').onclick = () => document.getElementById('fileInput').click();
+      document.getElementById('fileInput').onchange = async e => {
+        const f = e.target.files[0]; if (!f) return;
+        document.getElementById('streamEditor').value = await f.text(); updateFmtButton(); startStream(-1);
+      };
+      document.getElementById('btnSaveFile').onclick = () => {
+        const val = document.getElementById('streamEditor').value, ph6 = isPH6(val);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([val], { type: 'text/plain' }));
+        a.download = ph6 ? 'physis.ph6.txt' : 'physis-tuples.json'; a.click(); URL.revokeObjectURL(a.href);
+      };
+      document.getElementById('btnWsToggle').onclick = async () => {
+        const st = document.getElementById('wsStatus'), btn = document.getElementById('btnWsToggle');
+        if (ws) { ws.close(); ws = null; return; }
+        await ensureAudio();
+        try {
+          ws = new WebSocket(document.getElementById('wsUrl').value.trim()); st.textContent = 'connecting...';
+          ws.onopen = () => { st.textContent = 'connected'; st.classList.add('on'); btn.textContent = 'Disconnect'; };
+          ws.onmessage = e => { if (typeof e.data === 'string') { const d = JSON.parse(e.data); if (Array.isArray(d)) pushTuple(d); } };
+          ws.onclose = () => { st.textContent = 'disconnected'; st.classList.remove('on'); btn.textContent = 'Connect WS'; ws = null; };
+          ws.onerror = () => { st.textContent = 'error'; st.classList.remove('on'); };
+        } catch (_) { st.textContent = 'error'; }
+      };
+      document.getElementById('btnRecToggle').onclick = () => {
+        isRecording = !isRecording; const b = document.getElementById('btnRecToggle');
+        if (isRecording) { recStart = performance.now(); recTuples = []; b.textContent = '● Stop Recording'; b.classList.add('danger'); }
+        else { b.textContent = 'Record to Editor'; b.classList.remove('danger'); }
+      };
+      document.getElementById('btnClearLog').onclick = () => { logLines = []; document.getElementById('streamLog').textContent = 'Log cleared.'; };
+
+      // Inspector Sliders (indexed directly into Float32Array(32))
+      const SLIDER_PIDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 26, 27, 28, 29, 30, 31];
+      const fmtVal = (pid, v) => {
+        if (pid === 0) return Math.round(v);
+        if (pid === 2) return v < -0.02 ? 'PW' + Math.abs(v * 0.5).toFixed(2).slice(1) : v.toFixed(2);
+        if (pid === 14) return v.toFixed(1);
+        if (pid === 26) return Math.abs(v) < 0.015 ? 'off' : (v > 0 ? 'FM' : 'SC') + Math.abs(v).toFixed(2).slice(1);
+        if (pid === 27) return Math.abs(v) < 0.015 ? '0.00' : v < 0 ? 'CR' + Math.abs(v).toFixed(2).slice(1) : v <= 0.5 ? 'OD' + (v * 2).toFixed(1) : 'WF' + ((v - 0.5) * 2).toFixed(1);
+        if (pid === 28) return Math.abs(v) < 0.015 ? '0.00' : (v > 0 ? 'E+' : 'L') + Math.abs(v).toFixed(2);
+        if (pid === 29) return v < 0.01 ? '0.00' : (v <= 0.5 ? 'DT' + (v * 2).toFixed(1) : 'FM' + (1 + (v - 0.5) * 14).toFixed(1) + 'x');
+        if (pid === 30) return Math.abs(v) < 0.02 ? 'BP' : (v > 0 ? 'LP' : 'HP') + Math.abs(v).toFixed(1);
+        return v.toFixed(2);
+      };
+      SLIDER_PIDS.forEach(pid => {
+        const el = document.getElementById('p_' + pid);
+        el.oninput = async () => {
+          await ensureAudio();
+          const v = +el.value, vEl = document.getElementById('v_' + pid);
+          if (vEl) vEl.textContent = fmtVal(pid, v);
+          pushTuple([0, selectedCh, 0, pid, v], { silentUI: true });
+          updateChCard(selectedCh);
+          if (pid === 30) drawFilterbank();
+        };
+      });
+      document.getElementById('btnTriggerCh').onclick = async () => { await ensureAudio(); pushTuple([0, selectedCh, 1.0]); };
+      document.getElementById('btnHoldCh').onclick = async () => { await ensureAudio(); pushTuple([0, selectedCh, 0, 1, chP[selectedCh][1] > 0.05 ? 0 : 0.88]); };
+      document.getElementById('btnCopyFrame').onclick = () => {
+        const p = chP[selectedCh], ev = [0, selectedCh, 0];
+        for (let i = 0; i < NP; i++) ev.push(i, +p[i].toFixed(3));
+        const txt = JSON.stringify(ev);
+        document.getElementById('rawFrameInput').value = txt;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => { });
+      };
+
+      function syncInspector() {
+        const p = chP[selectedCh];
+        SLIDER_PIDS.forEach(pid => {
+          const el = document.getElementById('p_' + pid), vEl = document.getElementById('v_' + pid);
+          if (document.activeElement !== el) el.value = p[pid];
+          if (vEl) vEl.textContent = fmtVal(pid, p[pid]);
+        });
+        const h = document.getElementById('btnHoldCh');
+        h.classList.toggle('active', p[1] > 0.05); h.textContent = p[1] > 0.05 ? 'Release Gate' : 'Hold Gate';
+        drawFilterbank();
+      }
+
+      // Mini Keyboard
+      const NOTES = [
+        ['C', 130.81, 'a', 0], ['C#', 138.59, 'w', 1], ['D', 146.83, 's', 0], ['D#', 155.56, 'e', 1], ['E', 164.81, 'd', 0],
+        ['F', 174.61, 'f', 0], ['F#', 185, 't', 1], ['G', 196, 'g', 0], ['G#', 207.65, 'y', 1], ['A', 220, 'h', 0],
+        ['A#', 233.08, 'u', 1], ['B', 246.94, 'j', 0], ['C4', 261.63, 'k', 0], ['D4', 293.66, 'l', 0], ['E4', 329.63, ';', 0], ['G4', 392, "'", 0]
+      ];
+      const kbdEl = document.getElementById('miniKbd'), keyMap = new Map();
+      NOTES.forEach(([name, hz, ch, sharp]) => {
+        const k = document.createElement('div'); k.className = 'key' + (sharp ? ' sharp' : ''); k.textContent = name;
+        const on = async () => { await ensureAudio(); k.classList.add('down'); pushTuple([0, selectedCh, chP[selectedCh][4] > 0.5 ? 0.7 : 0, 0, hz, 1, 0.9]); };
+        const off = () => { k.classList.remove('down'); pushTuple([0, selectedCh, 0, 1, 0]); };
+        k.onpointerdown = e => { e.preventDefault(); k.setPointerCapture(e.pointerId); on(); };
+        k.onpointerup = off; k.onpointercancel = off; kbdEl.appendChild(k); keyMap.set(ch, { on, off, down: false });
+      });
+      window.addEventListener('keydown', e => { if (e.repeat || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return; const it = keyMap.get(e.key.toLowerCase()); if (it && !it.down) { it.down = true; it.on(); } });
+      window.addEventListener('keyup', e => { const it = keyMap.get(e.key.toLowerCase()); if (it && it.down) { it.down = false; it.off(); } });
+
+      // Interactive 4-Band Filterbank Graph
+      const fbCanvas = document.getElementById('fbCanvas'), fbCtx = fbCanvas.getContext('2d');
+      const F_MIN = 50, F_MAX = 9000, G_MAX = 1.6;
+      const fToX = (f, w) => (Math.log(Math.max(F_MIN, Math.min(F_MAX, f)) / F_MIN) / Math.log(F_MAX / F_MIN)) * w;
+      const xToF = (x, w) => F_MIN * Math.pow(F_MAX / F_MIN, Math.max(0, Math.min(1, x / w)));
+      const gToY = (g, h) => h - 18 - (Math.max(0, Math.min(G_MAX, g)) / G_MAX) * (h - 32);
+      const yToG = (y, h) => Math.max(0, Math.min(G_MAX, ((h - 18 - y) / (h - 32)) * G_MAX));
+
+      function drawFilterbank() {
+        const dpr = window.devicePixelRatio || 1, rect = fbCanvas.getBoundingClientRect();
+        if (!rect.width) return;
+        if (fbCanvas.width !== Math.round(rect.width * dpr)) { fbCanvas.width = Math.round(rect.width * dpr); fbCanvas.height = Math.round(rect.height * dpr); }
+        const w = rect.width, h = rect.height, p = chP[selectedCh];
+        fbCtx.setTransform(dpr, 0, 0, dpr, 0, 0); fbCtx.clearRect(0, 0, w, h);
+        fbCtx.strokeStyle = '#1b2434'; fbCtx.lineWidth = 1; fbCtx.fillStyle = '#5c6e8a'; fbCtx.font = '10px monospace';
+        [100, 250, 500, 1000, 2000, 4000, 8000].forEach(f => { const x = fToX(f, w); fbCtx.beginPath(); fbCtx.moveTo(x, 0); fbCtx.lineTo(x, h - 16); fbCtx.stroke(); fbCtx.fillText(f >= 1000 ? (f / 1000) + 'k' : f, x + 3, h - 4); });
+        const bands = [0, 1, 2].map(i => [p[FB0 + i * 3], p[FB0 + i * 3 + 1], p[FB0 + i * 3 + 2], BAND_COLORS[i]]);
+        fbCtx.beginPath();
+        for (let s = 0; s <= 160; s++) {
+          const x = (s / 160) * w, freq = xToF(x, w);
+          let mag = p[8] * 0.25;
+          for (const [bf, bq, bg] of bands) if (bg > 0.001 && bf >= 25) { const r = freq / bf; mag += bg / Math.hypot(1, bq * (r - 1 / r)); }
+          const y = gToY(Math.min(G_MAX, mag), h); s === 0 ? fbCtx.moveTo(x, y) : fbCtx.lineTo(x, y);
+        }
+        fbCtx.strokeStyle = 'rgba(226,232,240,0.8)'; fbCtx.lineWidth = 1.6; fbCtx.stroke();
+        bands.forEach(([bf, bq, bg, col], i) => {
+          if (bf < 25) return;
+          fbCtx.beginPath();
+          for (let s = 0; s <= 160; s++) { const x = (s / 160) * w, r = xToF(x, w) / bf, y = gToY(bg / Math.hypot(1, Math.min(35, bq) * (r - 1 / r)), h); s === 0 ? fbCtx.moveTo(x, y) : fbCtx.lineTo(x, y); }
+          fbCtx.strokeStyle = col + '88'; fbCtx.lineWidth = 1.2; fbCtx.stroke();
+          const nx = fToX(bf, w), ny = gToY(bg, h);
+          fbCtx.beginPath(); fbCtx.arc(nx, ny, 7, 0, Math.PI * 2); fbCtx.fillStyle = col; fbCtx.fill();
+          fbCtx.strokeStyle = '#090d13'; fbCtx.lineWidth = 2; fbCtx.stroke();
+          fbCtx.fillStyle = '#e2e8f0'; fbCtx.fillText(`${i === 0 && p[30] > 0.35 ? 'LP0' : i === 0 && p[30] < -0.35 ? 'HP0' : 'F' + i} ${Math.round(bf)}Hz Q${bq.toFixed(0)}`, Math.min(w - 86, nx + 10), Math.max(12, ny - 6));
+        });
+      }
+
+      let dragBand = -1;
+      const hitBand = (mx, my, w, h) => {
+        const p = chP[selectedCh]; let best = -1, bestD = 22;
+        for (let i = 0; i < NB; i++) { const d = Math.hypot(mx - fToX(p[FB0 + i * 3], w), my - gToY(p[FB0 + i * 3 + 2], h)); if (d < bestD) { bestD = d; best = i; } }
+        return best;
+      };
+      fbCanvas.onpointerdown = async e => { const r = fbCanvas.getBoundingClientRect(); dragBand = hitBand(e.clientX - r.left, e.clientY - r.top, r.width, r.height); if (dragBand >= 0) { await ensureAudio(); fbCanvas.setPointerCapture(e.pointerId); } };
+      fbCanvas.onpointermove = e => { if (dragBand < 0) return; const r = fbCanvas.getBoundingClientRect(); pushTuple([0, selectedCh, 0, FB0 + dragBand * 3, Math.round(xToF(e.clientX - r.left, r.width)), FB0 + dragBand * 3 + 2, +yToG(e.clientY - r.top, r.height).toFixed(2)]); };
+      fbCanvas.onpointerup = () => { dragBand = -1; };
+      fbCanvas.onwheel = e => { const r = fbCanvas.getBoundingClientRect(), i = hitBand(e.clientX - r.left, e.clientY - r.top, r.width, r.height); if (i < 0) return; e.preventDefault(); const q = Math.max(0.8, Math.min(180, chP[selectedCh][FB0 + i * 3 + 1] * (e.deltaY < 0 ? 1.18 : 0.85))); pushTuple([0, selectedCh, 0, FB0 + i * 3 + 1, +q.toFixed(1)]); };
+
+      // Live Oscilloscope / Overwriting Left-to-Right Spectrogram + Meters
+      const scopeCanvas = document.getElementById('scopeCanvas'), scopeCtx = scopeCanvas.getContext('2d');
+      const scopeWrap = document.getElementById('scopeWrap'), scopeLabel = document.getElementById('scopeLabel');
+      const timeBuf = new Float32Array(1024), freqBuf = new Uint8Array(1024);
+      const specBuf = document.createElement('canvas'), specCtx = specBuf.getContext('2d');
+      const SPEC_LUT = Array.from({ length: 256 }, (_, i) => {
+        const t = i / 255;
+        if (t < 0.04) return [9, 12, 17];
+        if (t < 0.35) { const u = (t - 0.04) / 0.31; return [Math.round(9 + u * 16), Math.round(12 + u * 62), Math.round(17 + u * 118)]; }
+        if (t < 0.7) { const u = (t - 0.35) / 0.35; return [Math.round(25 + u * 31), Math.round(74 + u * 115), Math.round(135 + u * 113)]; }
+        const u = (t - 0.7) / 0.3; return [Math.round(56 + u * 199), Math.round(189 + u * 45), Math.round(248 - u * 130)];
+      });
+      let scopeMode = 'osc', specX = 0, specColImg = null;
+
+      function resetSpectrogram() {
+        specX = 0;
+        if (specBuf.width && specBuf.height) {
+          specCtx.fillStyle = '#090c11';
+          specCtx.fillRect(0, 0, specBuf.width, specBuf.height);
+        }
+      }
+
+      scopeWrap.onclick = () => {
+        scopeMode = scopeMode === 'osc' ? 'spec' : 'osc';
+        scopeLabel.textContent = scopeMode === 'osc' ? 'OSCILLOSCOPE' : 'SPECTROGRAM';
+        if (scopeMode === 'spec') resetSpectrogram();
+      };
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (streamPlaying) {
+          const elapsed = (performance.now() - streamStartMs) / 1000;
+          const t = streamLoop && streamDur > 0 ? elapsed % streamDur : Math.min(elapsed, streamDur);
+          document.getElementById('streamClock').textContent = `${t.toFixed(2)}s / ${streamDur.toFixed(2)}s • ${streamEvents}ev`;
+          if (!streamLoop && elapsed >= streamDur) stopStream(false, false);
+        }
+        for (let i = 0; i < NUM_CH; i++) chEls[i].meter.style.width = Math.min(100, Math.sqrt(chLv[i]) * 115).toFixed(1) + '%';
+        const dpr = window.devicePixelRatio || 1, rect = scopeCanvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+        if (scopeCanvas.width !== cw || scopeCanvas.height !== ch) {
+          scopeCanvas.width = cw; scopeCanvas.height = ch;
+        }
+        const w = Math.max(1, Math.round(rect.width)), specH = 208;
+        if (specBuf.width !== w || specBuf.height !== specH) {
+          specBuf.width = w; specBuf.height = specH;
+          specColImg = specCtx.createImageData(1, specH);
+          resetSpectrogram();
+        }
+        scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (scopeMode === 'spec') {
+          const nyq = (audioCtx ? audioCtx.sampleRate : 48000) * 0.5;
+          const fMax = Math.min(12000, nyq);
+          if (analyser) {
+            analyser.getByteFrequencyData(freqBuf);
+            const data = specColImg.data, maxBin = freqBuf.length - 1;
+            for (let y = 0; y < specH; y++) {
+              const normY = 1 - y / Math.max(1, specH - 1);
+              const freq = fMax * normY;
+              const bin = Math.min(maxBin, Math.max(0, Math.round((freq / nyq) * maxBin)));
+              const [r, g, b] = SPEC_LUT[freqBuf[bin]];
+              const idx = y * 4;
+              data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
+            }
+            specCtx.putImageData(specColImg, specX, 0);
+            specX = (specX + 1) % w;
+          }
+          scopeCtx.drawImage(specBuf, 0, 0, rect.width, rect.height);
+          if (rect.height > 110) {
+            scopeCtx.font = '10px monospace';
+            scopeCtx.textAlign = 'right';
+            for (const f of [2000, 4000, 6000, 8000, 10000]) {
+              if (f >= fMax) continue;
+              const y = (1 - f / fMax) * rect.height;
+              scopeCtx.fillStyle = 'rgba(148,163,184,0.16)';
+              scopeCtx.fillRect(0, Math.round(y), rect.width, 1);
+              scopeCtx.fillStyle = 'rgba(203,213,225,0.72)';
+              scopeCtx.fillText((f / 1000) + 'k', rect.width - 6, Math.max(11, y - 3));
+            }
+            scopeCtx.textAlign = 'left';
+          }
+          if (analyser) {
+            scopeCtx.fillStyle = 'rgba(56,189,248,0.85)';
+            scopeCtx.fillRect(specX, 0, 1.5, rect.height);
+          }
+          return;
+        }
+        scopeCtx.fillStyle = '#090c11'; scopeCtx.fillRect(0, 0, rect.width, rect.height);
+        if (analyser) {
+          analyser.getByteFrequencyData(freqBuf); analyser.getFloatTimeDomainData(timeBuf);
+          for (let i = 0; i < 64; i++) { const val = freqBuf[Math.floor(Math.pow(i / 64, 2.2) * (freqBuf.length * 0.45))] / 255, bh = val * (rect.height - 4); scopeCtx.fillStyle = `rgba(56,189,248,${0.12 + val * 0.35})`; scopeCtx.fillRect((i / 64) * rect.width, rect.height - bh, rect.width / 64 - 1, bh); }
+          let st = 0; for (let i = 1; i < 400; i++) if (timeBuf[i - 1] <= 0 && timeBuf[i] > 0) { st = i; break; }
+          scopeCtx.beginPath();
+          for (let i = 0; i < 512; i++) { const x = (i / 511) * rect.width, y = rect.height * 0.5 - timeBuf[st + i] * rect.height * 0.44; i === 0 ? scopeCtx.moveTo(x, y) : scopeCtx.lineTo(x, y); }
+          scopeCtx.strokeStyle = '#38bdf8'; scopeCtx.lineWidth = 1.5; scopeCtx.stroke();
+        } else { scopeCtx.strokeStyle = '#1e293b'; scopeCtx.beginPath(); scopeCtx.moveTo(0, rect.height / 2); scopeCtx.lineTo(rect.width, rect.height / 2); scopeCtx.stroke(); }
+      }
+
+      document.getElementById('streamEditor').value = EXAMPLES.length
+        ? (typeof EXAMPLES[0][3] === 'string' ? EXAMPLES[0][3] : formatTuples(EXAMPLES[0][3]))
+        : formatTuples([[0, 0, 0, 0, 220, 1, 0.85, 2, 0.7], [0.5, 0, 0, 1, 0]]);
+      updateFmtButton(); updateBadge();
+      for (let i = 0; i < NUM_CH; i++) updateChCard(i);
+      syncInspector();
+      window.addEventListener('resize', drawFilterbank);
+      animate();
+    })();
+  </script>
+</body>
+
+</html>
